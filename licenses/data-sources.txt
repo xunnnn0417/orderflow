@@ -1,0 +1,14 @@
+Market data / 行情來源
+
+The app itself contains no market data. Your browser downloads public market data directly from the exchanges.
+這個網頁本身沒有行情資料，是你的瀏覽器直接向交易所的公開介面抓的。
+
+- Binance / Binance Vision: CC BY-NC-SA 4.0 (https://creativecommons.org/licenses/by-nc-sa/4.0/),
+  https://github.com/binance/binance-public-data/blob/master/TERMS_AND_CONDITIONS.md
+  Changes: trades in the same second at the same price and side are merged; prices are shifted to spot XAU/USD.
+  有改過：同一秒、同價、同方向的小單合成一筆；黃金價位移到現貨 XAU/USD。
+- OKX, Bybit, Coinbase: subject to each exchange's own terms / 依各交易所自己的條款
+- Spot gold reference / 現貨金價參考: gold-api.com
+
+Non-commercial use only. Not affiliated with or endorsed by any exchange. Not investment advice.
+只供個人、非商業使用；跟任何交易所無關，也不是投資建議。
