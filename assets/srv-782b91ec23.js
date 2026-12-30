@@ -1,4 +1,4 @@
-// stage56/web/shim/buffer.mjs
+// cfd60src/web/shim/buffer.mjs
 var e = new TextEncoder(), t = new TextDecoder(), n = new TextDecoder("latin1"), r = class r extends Uint8Array {
 	static from(t) {
 		if (typeof t == "string" && (t = e.encode(t)), t instanceof ArrayBuffer) return new r(t);
@@ -26,7 +26,7 @@ var e = new TextEncoder(), t = new TextDecoder(), n = new TextDecoder("latin1"),
 	}
 };
 globalThis.Buffer ??= r, globalThis.process ??= { pid: 1 };
-// stage56/web/shim/fs.mjs
+// cfd60src/web/shim/fs.mjs
 var i = /* @__PURE__ */ new Map(), a = /* @__PURE__ */ new Set(), o = null, s = 0, c = () => !0, l = Promise.resolve(), u = (e) => String(e).replace(/\\/g, "/").replace(/\/+/g, "/").replace(/\/$/, ""), d = (e) => Object.assign(/* @__PURE__ */ Error(`ENOENT: ${e}`), { code: "ENOENT" }), f = (e) => {
 	let t = i.get(u(e));
 	if (!t) throw d(e);
@@ -145,7 +145,7 @@ async function de(e = 8) {
 		}
 	} catch {}
 }
-// stage56/web/shim/path.mjs
+// cfd60src/web/shim/path.mjs
 var S = (...e) => e.filter(Boolean).join("/").replace(/\/+/g, "/");
 async function* et(e, t = "deflate-raw") {
 	let n = new Blob([e]).stream().pipeThrough(new DecompressionStream(t)).getReader();
@@ -255,7 +255,7 @@ function an(e, { small: t, qd: n }) {
 		}
 	};
 }
-function on(e, t = rn) {
+function O(e, t = rn) {
 	let { scale: n, qd: r, small: i, loose: a } = t, o = nn(), s = 10 ** r, c = (e) => Math.round(e * s) / s, l = a ? an(o, t) : null, u = NaN, d = NaN, f = [-1, -1];
 	for (let t = 0, r; t < e.length; t = r) {
 		let [, s, , , p] = e[t], m = [];
@@ -288,7 +288,7 @@ function on(e, t = rn) {
 	}
 	return l?.end(), o;
 }
-function sn(e) {
+function on(e) {
 	let t = e.lastIndexOf(Buffer.from([
 		80,
 		75,
@@ -304,18 +304,18 @@ function sn(e) {
 		e.readUInt32LE(n + 16)
 	];
 }
-function cn(e) {
-	let [t, n] = sn(e);
+function sn(e) {
+	let [t, n] = on(e);
 	return t ? nt(n) : n;
 }
-var ln = (e) => new Date(e).toISOString().slice(0, 10), O = (e) => new Promise((t) => setTimeout(t, e)), un = (e, t) => {
+var cn = (e) => new Date(e).toISOString().slice(0, 10), k = (e) => new Promise((t) => setTimeout(t, e)), ln = (e, t) => {
 	let n = 0, r = e.length;
 	for (; n < r;) {
 		let i = n + r >> 1;
 		e[i] < t ? n = i + 1 : r = i;
 	}
 	return n;
-}, dn = class e {
+}, un = class e {
 	static id = "binance";
 	static label = "Binance 黃金";
 	static traits = {
@@ -527,12 +527,12 @@ var ln = (e) => new Date(e).toISOString().slice(0, 10), O = (e) => new Promise((
 			let n = (e) => e[5] ?? this.mkt.day(e[1]), o = n(e[i]);
 			for (a = i + 1; a < e.length && n(e[a]) === o;) a++;
 			if (this.sink) {
-				this.sink(o, on(e.slice(i, a), this.mkt), e[i][0], e[a - 1][0], e[a - 1][1]);
+				this.sink(o, O(e.slice(i, a), this.mkt), e[i][0], e[a - 1][0], e[a - 1][1]);
 				continue;
 			}
 			for (let [e, t] of this.#e) !t.done && e !== o && t.t.length && (t.done = !0, this.#u.add(e));
 			if (!o) continue;
-			let s = this.#D(o), c = on(e.slice(i, a), this.mkt);
+			let s = this.#D(o), c = O(e.slice(i, a), this.mkt);
 			s.firstId || (s.firstId = e[i][0], r && (s.holes = 1));
 			let l = s.t.length - 1;
 			l >= 0 && c.t[0] === s.t[l] && Math.sign(c.s[0]) === Math.sign(s.s[l]) && (c.s[0] = Math.sign(c.s[0]) * 2);
@@ -573,7 +573,7 @@ var ln = (e) => new Date(e).toISOString().slice(0, 10), O = (e) => new Promise((
 				let n = !e.startsWith(it), s;
 				if (this.gate && n) for (; this.gate.full();) {
 					if (t !== this.#i) throw Error("stopped");
-					await O(100);
+					await k(100);
 				}
 				n && this.gate?.sent();
 				try {
@@ -585,13 +585,13 @@ var ln = (e) => new Date(e).toISOString().slice(0, 10), O = (e) => new Promise((
 				if (s.status === 429 || s.status === 418) {
 					let e = Math.min(7200, Number(s.headers.get("retry-after")) || (s.status === 418 ? 300 : 30));
 					this.gate?.block(e * 1e3), e >= 60 && !r && this.#A("connecting", `Binance 要求先停一下，${Math.ceil(e / 60)} 分鐘後自動再接…`);
-					for (let n = this.now() + e * 1e3; this.now() < n && t === this.#i;) await O(Math.min(1e3, Math.max(1, n - this.now())));
+					for (let n = this.now() + e * 1e3; this.now() < n && t === this.#i;) await k(Math.min(1e3, Math.max(1, n - this.now())));
 					o--;
 					continue;
 				}
 				if (!s.ok && s.status !== 404 && s.status !== 400) throw Error(`HTTP ${s.status}`);
 				let c = Buffer.from(await s.arrayBuffer()), l = Number(s.headers.get("x-mbx-used-weight-1m"));
-				if (this.gate ? l > 1500 && this.gate.block(61e3 - this.now() % 6e4, l <= 2200) : l > 1900 && await O(61e3 - this.now() % 6e4), t !== this.#i) throw Error("stopped");
+				if (this.gate ? l > 1500 && this.gate.block(61e3 - this.now() % 6e4, l <= 2200) : l > 1900 && await k(61e3 - this.now() % 6e4), t !== this.#i) throw Error("stopped");
 				return {
 					status: s.status,
 					body: c,
@@ -599,7 +599,7 @@ var ln = (e) => new Date(e).toISOString().slice(0, 10), O = (e) => new Promise((
 				};
 			} catch (e) {
 				if (t !== this.#i || o >= n - 1) throw e;
-				await O(1e3 * 2 ** o);
+				await k(1e3 * 2 ** o);
 			}
 		}
 	}
@@ -639,8 +639,8 @@ var ln = (e) => new Date(e).toISOString().slice(0, 10), O = (e) => new Promise((
 		}
 		this.#T();
 		let n = this.mkt.open(this.#S()[0]);
-		for (this.#r < n && (this.#n && this.#F(), this.#e.clear(), this.#h.clear(), this.#u.clear(), this.#n = 0, this.#m = 0, this.#r = n); t === this.#i && ln(this.#r + 1) < ln(this.now());) {
-			let e = ln(this.#r + 1), n = this.#r, r;
+		for (this.#r < n && (this.#n && this.#F(), this.#e.clear(), this.#h.clear(), this.#u.clear(), this.#n = 0, this.#m = 0, this.#r = n); t === this.#i && cn(this.#r + 1) < cn(this.now());) {
+			let e = cn(this.#r + 1), n = this.#r, r;
 			this.#A("connecting", `補前幾天的成交：${Number(e.slice(5, 7))}/${Number(e.slice(8))}…`);
 			try {
 				r = await this.#j(`${it}/${this.mkt.sym}/${this.mkt.sym}-aggTrades-${e}.zip`, t, 2);
@@ -657,7 +657,7 @@ var ln = (e) => new Date(e).toISOString().slice(0, 10), O = (e) => new Promise((
 				}
 				break;
 			}
-			let i = cn(r.body).toString(), a = [];
+			let i = sn(r.body).toString(), a = [];
 			for (let e of i.split("\n")) {
 				let t = e.split(",");
 				if (!(Number(t[0]) > this.#n) || !(Number(t[1]) > 0)) continue;
@@ -670,7 +670,7 @@ var ln = (e) => new Date(e).toISOString().slice(0, 10), O = (e) => new Promise((
 					t[6].trim().toLowerCase() === "true" ? -1 : 1
 				]);
 			}
-			this.#k(a), this.#r = Math.max(this.#r, Date.parse(e) + T - 1), this.#O(), await O(5);
+			this.#k(a), this.#r = Math.max(this.#r, Date.parse(e) + T - 1), this.#O(), await k(5);
 		}
 		if (!this.#n) {
 			let n = Math.max(this.#r, this.now() - 47 * w);
@@ -726,7 +726,7 @@ var ln = (e) => new Date(e).toISOString().slice(0, 10), O = (e) => new Promise((
 				20,
 				30
 			][Math.min(this.#f - 1, 5)];
-			this.#A("connecting", `連不上 Binance，${t} 秒後重連（第 ${this.#f} 次）…`), await O(t * 1e3);
+			this.#A("connecting", `連不上 Binance，${t} 秒後重連（第 ${this.#f} 次）…`), await k(t * 1e3);
 		}
 	}
 	#R() {
@@ -763,7 +763,7 @@ var ln = (e) => new Date(e).toISOString().slice(0, 10), O = (e) => new Promise((
 				try {
 					for (; t === this.#i && !s && this.#n < e;) {
 						let n = this.#n;
-						if (await this.#M(t, e), this.#n === n && await O(500), this.now() - a > 6e4) throw Error("補不到");
+						if (await this.#M(t, e), this.#n === n && await k(500), this.now() - a > 6e4) throw Error("補不到");
 					}
 					this.#s = !1;
 				} catch {
@@ -797,7 +797,7 @@ var ln = (e) => new Date(e).toISOString().slice(0, 10), O = (e) => new Promise((
 			let n = this.#e.get(t);
 			if (this.mkt.open(t) + T < r) continue;
 			let i = n ?? this.#E(t);
-			if (i) for (let t = un(i.t, r), n; t < i.t.length; t = n) {
+			if (i) for (let t = ln(i.t, r), n; t < i.t.length; t = n) {
 				for (n = Math.min(i.t.length, t + 2e4); n < i.t.length && i.t[n] === i.t[n - 1];) n++;
 				e.send("trades", {
 					t: i.t.slice(t, n),
@@ -828,19 +828,19 @@ var ln = (e) => new Date(e).toISOString().slice(0, 10), O = (e) => new Promise((
 		for (let e of this.#t) e.end?.();
 		this.#t.clear();
 	}
-}, er = "https://api.coinbase.com/api/v3/brokerage/market/products", tr = "https://forex-data-feed.swissquote.com/", nr = "https://public.bybit.com/", rr = "https://fapi.binance.com/", k = (e, t = 200) => new Response(JSON.stringify(e), {
+}, dn = "https://api.coinbase.com/api/v3/brokerage/market/products", er = "https://forex-data-feed.swissquote.com/", tr = "https://public.bybit.com/", nr = "https://fapi.binance.com/", A = (e, t = 200) => new Response(JSON.stringify(e), {
 	status: t,
 	headers: { "content-type": "application/json" }
-}), ir = async (e) => {
+}), rr = async (e) => {
 	let t = [];
 	for await (let n of e) t.push(n);
 	return new Uint8Array(await new Blob(t).arrayBuffer());
 };
-function ar(e) {
+function ir(e) {
 	let t = new Uint8Array(30 + e.length + 68), n = new DataView(t.buffer), r = 30 + e.length, i = r + 46;
 	return t.set(e, 30), n.setUint32(r + 20, e.length, !0), n.setUint32(r + 24, e.length, !0), n.setUint32(i, 0x6054b50, !0), n.setUint32(i + 16, r, !0), t;
 }
-var or = class {
+var ar = class {
 	constructor({ edge: e = "", onLimit: t = () => {} } = {}) {
 		Object.assign(this, {
 			edge: e,
@@ -848,20 +848,20 @@ var or = class {
 		}), this.bad = 0;
 	}
 	fetch = async (e, { signal: t } = {}) => {
-		if ((e = String(e)).startsWith(er)) return this.edge ? fetch(`${this.edge}cb${e.slice(57)}`, { signal: t }) : this.#n(new URL(e));
-		if (e.startsWith(tr)) return this.edge ? fetch(`${this.edge}sq`, { signal: t }) : this.#e(t);
-		if (e.startsWith(nr)) {
+		if ((e = String(e)).startsWith(dn)) return this.edge ? fetch(`${this.edge}cb${e.slice(57)}`, { signal: t }) : this.#n(new URL(e));
+		if (e.startsWith(er)) return this.edge ? fetch(`${this.edge}sq`, { signal: t }) : this.#e(t);
+		if (e.startsWith(tr)) {
 			if (!this.edge) return new Response(null, { status: 404 });
 			let n = await fetch(`${this.edge}by/${e.slice(25)}`, { signal: t });
-			return n.ok ? new Response(await ir(et(await n.arrayBuffer(), "gzip"))) : n;
+			return n.ok ? new Response(await rr(et(await n.arrayBuffer(), "gzip"))) : n;
 		}
 		if (e.startsWith("https://static.okx.com/")) {
 			let n = await fetch(e, { signal: t });
 			if (!n.ok) return n;
-			let [i, a] = sn(r.from(await n.arrayBuffer()));
-			return new Response(ar(i ? await ir(et(a)) : a));
+			let [i, a] = on(r.from(await n.arrayBuffer()));
+			return new Response(ir(i ? await rr(et(a)) : a));
 		}
-		if (!e.startsWith(rr)) return fetch(e, { signal: t });
+		if (!e.startsWith(nr)) return fetch(e, { signal: t });
 		try {
 			let n = await fetch(e, { signal: t });
 			return this.bad = 0, n;
@@ -873,7 +873,7 @@ var or = class {
 		let t = await fetch("https://api.gold-api.com/price/XAU", { signal: e });
 		if (!t.ok) return t;
 		let n = await t.json(), r = Number(n.price);
-		return k([{
+		return A([{
 			ts: Date.parse(n.updatedAt),
 			spreadProfilePrices: [{
 				bid: r,
@@ -904,10 +904,10 @@ var or = class {
 				a.getUTCDate() === i && a.getUTCDay() % 6 && a > t && n.push(`GOL-${i}${e[a.getUTCMonth()]}${String(a.getUTCFullYear()).slice(2)}-CDE`);
 			}
 			let r = await this.#r(n);
-			if (!r.length) return k({}, 503);
+			if (!r.length) return A({}, 503);
 			this.#t = r;
 			let i = r.filter((e) => e.product_id === r[0].product_id);
-			return k({ products: [{
+			return A({ products: [{
 				product_id: i[0].product_id,
 				volume_24h: i.length,
 				future_product_details: {
@@ -917,7 +917,7 @@ var or = class {
 			}] });
 		}
 		let n = Number(e.searchParams.get("start")) * 1e3, r = Number(e.searchParams.get("end")) * 1e3, i = r > Date.now() - 6e4, a = this.#t;
-		return this.#t = [], i && !a.length && (a = await this.#r([t])), a = a.filter((e) => e.product_id === t && Date.parse(e.time) >= n && Date.parse(e.time) <= r), i && a.length ? k({ trades: a }) : k({}, 404);
+		return this.#t = [], i && !a.length && (a = await this.#r([t])), a = a.filter((e) => e.product_id === t && Date.parse(e.time) >= n && Date.parse(e.time) <= r), i && a.length ? A({ trades: a }) : A({}, 404);
 	}
 	#r(e) {
 		return new Promise((t) => {
@@ -939,11 +939,11 @@ var or = class {
 			};
 		});
 	}
-}, sr = class {
+}, or = class {
 	constructor() {
 		throw Error("網頁版不用這個");
 	}
-}, cr = [
+}, sr = [
 	[
 		"btc",
 		"BTCUSDT",
@@ -1711,26 +1711,26 @@ var or = class {
 	C: e.toUpperCase(),
 	k1: t.startsWith("1000")
 }));
-Object.fromEntries(cr.map((e) => [e.id, e]));
-// stage56/server/feeds/crypto.mjs
-var A = 36e5, j = 864e5, M = 6e4, lr = (e) => new Promise((t) => setTimeout(t, e)), ur = (e, t) => {
+Object.fromEntries(sr.map((e) => [e.id, e]));
+// cfd60src/server/feeds/crypto.mjs
+var j = 36e5, M = 864e5, N = 6e4, cr = (e) => new Promise((t) => setTimeout(t, e)), lr = (e, t) => {
 	let n = 0, r = e.length;
 	for (; n < r;) {
 		let i = n + r >> 1;
 		e[i] < t ? n = i + 1 : r = i;
 	}
 	return n;
-}, dr = () => `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`, N = () => ({
+}, ur = () => `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`, dr = () => ({
 	t: [],
 	p: [],
 	q: [],
 	s: []
-}), P = (e, t) => {
+}), ei = (e, t) => {
 	for (let n of "tpqs") {
 		let r = e[n], i = t[n];
 		for (let e = 0; e < i.length; e++) r.push(i[e]);
 	}
-}, F = (e) => new Date(e).toISOString().slice(0, 10).replace(/-/g, ""), I = (e) => Date.UTC(+e.slice(0, 4), e.slice(4, 6) - 1, +e.slice(6, 8)), L = (e, t = 1) => F(I(e) + t * j), ei = 1e4, R = Object.fromEntries(cr.map((e) => [e.id, {
+}, P = (e) => new Date(e).toISOString().slice(0, 10).replace(/-/g, ""), F = (e) => Date.UTC(+e.slice(0, 4), e.slice(4, 6) - 1, +e.slice(6, 8)), I = (e, t = 1) => P(F(e) + t * M), ti = 1e4, L = Object.fromEntries(sr.map((e) => [e.id, {
 	id: e.id,
 	sym: e.sym,
 	file: e.C,
@@ -1740,14 +1740,14 @@ var A = 36e5, j = 864e5, M = 6e4, lr = (e) => new Promise((t) => setTimeout(t, e
 	small: e.small,
 	loose: !0,
 	days: e.days,
-	quick: e.days < 7 ? ei : 4e3,
-	day: F,
-	open: I,
+	quick: e.days < 7 ? ti : 4e3,
+	day: P,
+	open: F,
 	live: `幣安 ${e.C} 即時（真實成交）`,
 	rest: ""
-}])), ti = 17e5, ni = 3e4, ri = 47 * A;
-function ii(e, t) {
-	let n = N(), r = e.t.length, i = an(n, t);
+}])), ni = 17e5, ri = 3e4, ii = 47 * j;
+function ai(e, t) {
+	let n = dr(), r = e.t.length, i = an(n, t);
 	for (let a = 0; a < r; a++) if (i.sec(Math.floor(e.t[a] / 1e3)), Math.abs(e.s[a]) === 1 && e.q[a] < t.small && !(a + 1 < r && Math.abs(e.s[a + 1]) === 2)) i.put(e.t[a], Math.round(e.p[a] * t.scale) * 2 + +(e.s[a] > 0), e.p[a], e.q[a], e.s[a]);
 	else {
 		for (let t of "tpqs") n[t].push(e[t][a]);
@@ -1755,14 +1755,14 @@ function ii(e, t) {
 	}
 	return i.end(), n;
 }
-async function ai({ body: e, mkt: t, day: n, out: r }) {
-	let i = R[t], [a, o, s, c] = sn(Buffer.from(e)), l = N(), u = "", d = [], f = 0, p = 0, m = 0, h = 0, g = 0, _ = 0, v = (e) => {
+async function oi({ body: e, mkt: t, day: n, out: r }) {
+	let i = L[t], [a, o, s, c] = on(Buffer.from(e)), l = dr(), u = "", d = [], f = 0, p = 0, m = 0, h = 0, g = 0, _ = 0, v = (e) => {
 		let t = d.length;
 		if (!e && t) {
 			let e = Math.floor(d[t - 1][1] / 1e3);
 			for (; t > 0 && Math.floor(d[t - 1][1] / 1e3) === e;) t--;
 		}
-		t && (P(l, on(d.slice(0, t), i)), d = d.slice(t));
+		t && (ei(l, O(d.slice(0, t), i)), d = d.slice(t));
 	}, y = (e) => {
 		h += e.length, g = c;
 		let t = u + e.toString("latin1"), n = t.lastIndexOf("\n") + 1;
@@ -1785,8 +1785,8 @@ async function ai({ body: e, mkt: t, day: n, out: r }) {
 		for await (let t of e) y(t);
 	} else y(o);
 	if (b(u), v(!0), !f || h !== s || g !== c) throw Error("壞檔");
-	if (F(l.t[0]) !== n) throw Error("日期不對");
-	return ui(r, {
+	if (P(l.t[0]) !== n) throw Error("日期不對");
+	return di(r, {
 		from: f,
 		to: p,
 		tight: !0,
@@ -1805,18 +1805,18 @@ async function ai({ body: e, mkt: t, day: n, out: r }) {
 		lost: m
 	};
 }
-var oi = (e) => new Promise((t, n) => {
-	let r = new sr(new URL(import.meta.url), { workerData: {
+var si = (e) => new Promise((t, n) => {
+	let r = new or(new URL(import.meta.url), { workerData: {
 		job: "crypto-zip",
 		...e
 	} });
 	r.once("message", (e) => e.error ? n(Error(e.error)) : t(e)), r.once("error", n), r.once("exit", () => n(/* @__PURE__ */ Error("沒做完"))), r.unref();
-}), si = Promise.resolve(), ci = (e) => {
-	let t = si.then(e, e);
-	return si = t.catch(() => {}), t;
+}), ci = Promise.resolve(), li = (e) => {
+	let t = ci.then(e, e);
+	return ci = t.catch(() => {}), t;
 };
-function li(e, t) {
-	let n = e.parts.length === 1 ? e.parts[0] : e.parts.reduce((e, t) => (P(e, t), e), N()), r = 0;
+function ui(e, t) {
+	let n = e.parts.length === 1 ? e.parts[0] : e.parts.reduce((e, t) => (ei(e, t), e), dr()), r = 0;
 	return JSON.stringify({
 		source: `Binance ${t.sym} aggTrades`,
 		unit: t.unit,
@@ -1839,12 +1839,12 @@ function li(e, t) {
 		s: n.s
 	});
 }
-function ui(e, t, n) {
+function di(e, t, n) {
 	let r = `${e}.${process.pid}.tmp`;
 	try {
 		let i = ne(r, "w");
 		try {
-			let e = Buffer.from(li(t, n));
+			let e = Buffer.from(ui(t, n));
 			for (let t = 0; t < e.length;) t += re(i, e, t);
 		} finally {
 			ie(i);
@@ -1857,7 +1857,7 @@ function ui(e, t, n) {
 		throw e;
 	}
 }
-var di = class {
+var ea = class {
 	#e = [];
 	#t = 0;
 	#n = 0;
@@ -1881,7 +1881,7 @@ var di = class {
 	#o = 0;
 	#s = 0;
 	full() {
-		let e = Math.floor(this.now() / M);
+		let e = Math.floor(this.now() / N);
 		return e !== this.#a && (this.#a = e, this.#o = 0), this.#o + 20 * (this.#s + 1) > 2300;
 	}
 	sent() {
@@ -1889,7 +1889,7 @@ var di = class {
 	}
 	back(e) {
 		this.#s--;
-		let t = Math.floor(this.now() / M);
+		let t = Math.floor(this.now() / N);
 		t !== this.#a && (this.#a = t, this.#o = 0), this.#o = Math.max(this.#o, e);
 	}
 	async take(e, t = () => !0) {
@@ -1898,18 +1898,18 @@ var di = class {
 			for (;;) {
 				if (!t()) throw Error("stopped");
 				let n = this.now();
-				for (; this.#e.length && this.#e[0] <= n - M;) this.#e.shift();
-				if (n >= (e ? this.#i : this.#r) && (e ? !this.#t && this.#e.length < this.bg && n - this.#n >= M / this.bg : this.#e.length < this.perMin)) {
+				for (; this.#e.length && this.#e[0] <= n - N;) this.#e.shift();
+				if (n >= (e ? this.#i : this.#r) && (e ? !this.#t && this.#e.length < this.bg && n - this.#n >= N / this.bg : this.#e.length < this.perMin)) {
 					this.#e.push(n), e && (this.#n = n), this.used++;
 					return;
 				}
-				await lr(e ? 60 : 25);
+				await cr(e ? 60 : 25);
 			}
 		} finally {
 			e || this.#t--;
 		}
 	}
-}, ea = new di(), ta = class {
+}, ta = new ea(), na = class {
 	#e = /* @__PURE__ */ new Map();
 	#t = /* @__PURE__ */ new Set();
 	#n = !1;
@@ -1929,15 +1929,15 @@ var di = class {
 	#u = 0;
 	#d = 0;
 	#f = 0;
-	#p = M;
+	#p = N;
 	#m = !1;
 	#h = 0;
 	#g = /* @__PURE__ */ new Map();
 	#_ = "";
-	constructor(e, t, { idleMs: n = 6e5, now: r = Date.now, fetcher: i = fetch, Socket: a, gate: o = ea, tickMs: s = 1e3, holdMs: c = 15e3, unzip: l = oi, quick: u = R[t].quick, big: d = ni } = {}) {
+	constructor(e, t, { idleMs: n = 6e5, now: r = Date.now, fetcher: i = fetch, Socket: a, gate: o = ta, tickMs: s = 1e3, holdMs: c = 15e3, unzip: l = si, quick: u = L[t].quick, big: d = ri } = {}) {
 		Object.assign(this, {
 			dir: e,
-			mkt: R[t],
+			mkt: L[t],
 			idleMs: n,
 			now: r,
 			gate: o,
@@ -1946,11 +1946,11 @@ var di = class {
 			unzip: l,
 			quick: u,
 			big: d,
-			boot: dr(),
+			boot: ur(),
 			rev: 0
 		});
 		let f = this.mkt.sym.toLowerCase();
-		this.base = new dn(e, {
+		this.base = new un(e, {
 			mkt: this.mkt,
 			ws: `wss://fstream.binance.com/market/ws/${f}@aggTrade/${f}@markPrice`,
 			now: r,
@@ -1972,11 +1972,11 @@ var di = class {
 		return S(this.dir, `${this.mkt.file}_trades_${e}.json`);
 	}
 	#y() {
-		return F(this.now());
+		return P(this.now());
 	}
 	#b() {
 		let e = this.#y();
-		return Array.from({ length: this.mkt.days }, (t, n) => L(e, n + 1 - this.mkt.days));
+		return Array.from({ length: this.mkt.days }, (t, n) => I(e, n + 1 - this.mkt.days));
 	}
 	#x() {
 		return [...this.#e.keys()].filter((e) => this.#e.get(e).n).sort();
@@ -1997,7 +1997,7 @@ var di = class {
 		let t = JSON.parse(h(this.#v(e), "utf8")), n = t.t.length, r = this.mkt.scale;
 		if (!n || t.p.length !== n || t.q.length !== n || t.s.length !== n || t.priceScale !== r || !t.parts?.length) throw Error("壞檔");
 		let i = 0, a = 0, o = 0, s = t.t.map((e) => i += e), c = t.p.map((e) => e / r);
-		if (F(s[0]) !== e || !s.every((e, t) => Number.isFinite(e) && (!t || e >= s[t - 1])) || !c.every((e) => e > 0) || !t.q.every((e) => e >= 0)) throw Error("壞檔");
+		if (P(s[0]) !== e || !s.every((e, t) => Number.isFinite(e) && (!t || e >= s[t - 1])) || !c.every((e) => e > 0) || !t.q.every((e) => e >= 0)) throw Error("壞檔");
 		let l = t.parts.map(([e, n, r]) => {
 			if (!(e > o) || !(n >= e) || !(r > 0)) throw Error("壞檔");
 			o = n;
@@ -2024,7 +2024,7 @@ var di = class {
 	}
 	#w() {
 		if (!this.#n) {
-			this.#n = !0, this.boot = dr(), this.rev = 0;
+			this.#n = !0, this.boot = ur(), this.rev = 0;
 			for (let e of this.#b()) if (m(this.#v(e))) {
 				try {
 					this.#e.set(e, this.#C(e));
@@ -2073,7 +2073,7 @@ var di = class {
 		let t = this.#e.get(e);
 		if (!(!t || t.disk || t.tight)) {
 			this.#O(t);
-			for (let e of t.parts) Object.assign(e, ii(e, this.mkt));
+			for (let e of t.parts) Object.assign(e, ai(e, this.mkt));
 			t.n = t.parts.reduce((e, t) => e + t.t.length, 0), t.tight = t.dirty = !0;
 		}
 	}
@@ -2089,9 +2089,9 @@ var di = class {
 			let i = {
 				a: e.parts[n].a,
 				b: e.parts[r - 1].b,
-				...N()
+				...dr()
 			};
-			for (let t = n; t < r; t++) P(i, e.parts[t]);
+			for (let t = n; t < r; t++) ei(i, e.parts[t]);
 			t.push(i);
 		}
 		e.parts = t;
@@ -2102,7 +2102,7 @@ var di = class {
 		for (let [t, n] of [...this.#e]) if (t < e[0]) this.#e.delete(t);
 		else {
 			if (n.dirty && n.n) try {
-				this.dir, this.#O(n), ui(this.#v(t), n, this.mkt), n.dirty = !1;
+				this.dir, this.#O(n), di(this.#v(t), n, this.mkt), n.dirty = !1;
 			} catch {
 				continue;
 			}
@@ -2111,7 +2111,7 @@ var di = class {
 		try {
 			for (let t of b(this.dir)) {
 				let n = /_trades_(\d{8})\.json/.exec(t);
-				n && (n[1] < e[0] || t.endsWith(".tmp") && Date.now() - _(S(this.dir, t)).mtimeMs > A) && y(S(this.dir, t));
+				n && (n[1] < e[0] || t.endsWith(".tmp") && Date.now() - _(S(this.dir, t)).mtimeMs > j) && y(S(this.dir, t));
 			}
 		} catch {}
 	}
@@ -2120,7 +2120,7 @@ var di = class {
 		let e = this.#b(), t = [], n = 0;
 		for (let r of this.#x().filter((t) => e.includes(t)).reverse()) {
 			let e = this.#e.get(r);
-			if (n += e.n, t.length >= 2 && n > ti) break;
+			if (n += e.n, t.length >= 2 && n > ni) break;
 			let i = `${this.mkt.file}_trades_${r}.json`;
 			t.unshift({
 				name: i,
@@ -2148,7 +2148,7 @@ var di = class {
 		} catch {
 			return null;
 		}
-		return this.#O(t), Buffer.from(li(t, this.mkt));
+		return this.#O(t), Buffer.from(ui(t, this.mkt));
 	}
 	saved() {
 		return this.#w(), this.#k(), this.files().map((e) => ({
@@ -2179,9 +2179,9 @@ var di = class {
 	#M(e, t, n, r) {
 		let i = this.#T(e), a = i.parts.at(-1);
 		if (!(a && a.b >= r)) {
-			if (a && a.b + 1 === n) P(a, t), a.b = r;
+			if (a && a.b + 1 === n) ei(a, t), a.b = r;
 			else {
-				let o = this.#e.get(L(e, -1)), s = o?.parts.at(-1);
+				let o = this.#e.get(I(e, -1)), s = o?.parts.at(-1);
 				!a && s && s.b + 1 === n && (i.from = n, o.to = s.b), i.parts.push({
 					a: n,
 					b: r,
@@ -2209,7 +2209,7 @@ var di = class {
 		}
 	}
 	#P(e) {
-		let t = this.#e.get(e), n = I(e), r = n + j, i = (e) => e.t0 ?? e.t[0], a = (e) => e.t1 ?? e.t[e.t.length - 1];
+		let t = this.#e.get(e), n = F(e), r = n + M, i = (e) => e.t0 ?? e.t[0], a = (e) => e.t1 ?? e.t[e.t.length - 1];
 		if (!t || !t.parts.length) return {
 			a: t?.from ?? 0,
 			b: t?.to ?? 0,
@@ -2240,8 +2240,8 @@ var di = class {
 		if (!this.#P(e)) return 0;
 		let t = this.#e.get(e);
 		if (!t?.from || !t.to && e < this.#y()) {
-			let n = t?.parts ?? [], r = n.reduce((e, t) => e + t.b - t.a + 1, 0), i = n.reduce((e, t) => e + (t.t1 ?? t.t.at(-1)) - (t.t0 ?? t.t[0]), 0), a = Math.min(j, this.now() - I(e));
-			return i > M ? Math.max(1, Math.round(r / i * Math.max(0, a - i))) : 1e400;
+			let n = t?.parts ?? [], r = n.reduce((e, t) => e + t.b - t.a + 1, 0), i = n.reduce((e, t) => e + (t.t1 ?? t.t.at(-1)) - (t.t0 ?? t.t[0]), 0), a = Math.min(M, this.now() - F(e));
+			return i > N ? Math.max(1, Math.round(r / i * Math.max(0, a - i))) : 1e400;
 		}
 		let n = 0, r = t.from;
 		for (let e of t.parts) n += Math.max(0, e.a - r), r = e.b + 1;
@@ -2252,7 +2252,7 @@ var di = class {
 		for (let r of this.#b().reverse()) {
 			let i = this.#P(r);
 			if (!i) continue;
-			let a = r < n, o = i.t1 < t - ri, s = (this.#g.get(r) ?? 0) > t, c = a && (o || this.#F(r) > this.big);
+			let a = r < n, o = i.t1 < t - ii, s = (this.#g.get(r) ?? 0) > t, c = a && (o || this.#F(r) > this.big);
 			if (e === "zip" ? c && !s : (a || this.#e.get(r)?.parts.length) && !o && (!c || s)) return r;
 		}
 		return "";
@@ -2263,17 +2263,17 @@ var di = class {
 			t === "rest" && (r && this.#t.size ? this.gate.watched.add(this) : this.gate.watched.delete(this));
 			let i = this.gate.opening.size > +!!this.gate.opening.has(this);
 			if (!r || (t === "rest" ? this.gate.opening.size : i && !this.gate.opening.has(this)) || !this.#t.size && this.gate.watched.size) {
-				await lr(this.tickMs);
+				await cr(this.tickMs);
 				continue;
 			}
 			await (t === "zip" ? this.#R(e, r) : this.#V(e, r)), n = 0;
 		} catch {
 			if (e !== this.#i) return;
-			n++, await lr(Math.min(6e4, this.tickMs * 2 ** n));
+			n++, await cr(Math.min(6e4, this.tickMs * 2 ** n));
 		}
 	}
 	async #R(e, t) {
-		await ci(async () => {
+		await li(async () => {
 			if (e !== this.#i) return;
 			let n = `${t.slice(0, 4)}-${t.slice(4, 6)}-${t.slice(6)}`, r = this.mkt.sym, i = `${this.#v(t)}.zip-${process.pid}.tmp`;
 			this.#_ = t, this.#G();
@@ -2285,7 +2285,7 @@ var di = class {
 				});
 				if (e !== this.#i) return;
 				if (a.status !== 200) {
-					this.#g.set(t, this.now() + 10 * M);
+					this.#g.set(t, this.now() + 10 * N);
 					return;
 				}
 				this.dir;
@@ -2311,11 +2311,11 @@ var di = class {
 					dirty: !1,
 					disk: !0,
 					tight: !0
-				}), this.#S(L(t)).from = o.to + 1;
-				let c = this.#e.get(L(t, -1));
-				c && (c.to = o.from - 1), this.#h = Math.max(this.#h, I(t) + j), this.#U();
+				}), this.#S(I(t)).from = o.to + 1;
+				let c = this.#e.get(I(t, -1));
+				c && (c.to = o.from - 1), this.#h = Math.max(this.#h, F(t) + M), this.#U();
 			} catch (n) {
-				throw e === this.#i && this.#g.set(t, this.now() + M), n;
+				throw e === this.#i && this.#g.set(t, this.now() + N), n;
 			} finally {
 				this.#_ = "";
 				try {
@@ -2327,21 +2327,21 @@ var di = class {
 	async #z(e) {
 		let t = (await this.base.get(`${C}?symbol=${this.mkt.sym}&${e}`, { bg: !0 })).json();
 		if (!Array.isArray(t)) throw Object.assign(Error(t?.msg ?? "回應不對"), { old: t?.code === -4166 });
-		return t.map(dn.row);
+		return t.map(un.row);
 	}
 	async #B(e) {
 		let t = this.#S(e);
 		if (t.from) return t.from;
-		let n = this.#e.get(L(e, -1));
+		let n = this.#e.get(I(e, -1));
 		if (n?.to) return t.from = n.to + 1;
-		let r = await this.#z(`limit=1&startTime=${I(e)}`);
-		if (!r.length || F(r[0][1]) !== e) throw Error("還沒有");
+		let r = await this.#z(`limit=1&startTime=${F(e)}`);
+		if (!r.length || P(r[0][1]) !== e) throw Error("還沒有");
 		return n && (n.to = r[0][0] - 1), t.from = r[0][0];
 	}
 	async #V(e, t) {
 		try {
 			let n = this.#T(t);
-			!n.to && t < this.#y() && (n.to = await this.#B(L(t)) - 1), await this.#B(t);
+			!n.to && t < this.#y() && (n.to = await this.#B(I(t)) - 1), await this.#B(t);
 			let r = this.#P(t);
 			if (e !== this.#i || !r?.a || !r.b) {
 				e === this.#i && this.#U();
@@ -2359,13 +2359,13 @@ var di = class {
 			}
 			this.#H(t, o);
 		} catch (n) {
-			throw n.old && e === this.#i && this.#g.set(t, Math.min(this.#g.get(t) ?? 0, this.now() + M)), n;
+			throw n.old && e === this.#i && this.#g.set(t, Math.min(this.#g.get(t) ?? 0, this.now() + N)), n;
 		}
 	}
 	#H(e, t) {
 		let n = this.#T(e), r = t[0][0], i = t[t.length - 1][0], a = n.parts, o = a.findIndex((e) => e.a > i), s = o < 0 ? a.length : o, c = a[s - 1], l = a[s];
 		if (c && c.b >= r) return;
-		let u = on(t, this.mkt), d = l ? l.t[0] : 1e400, f = c ? c.t[c.t.length - 1] : -1e400;
+		let u = O(t, this.mkt), d = l ? l.t[0] : 1e400, f = c ? c.t[c.t.length - 1] : -1e400;
 		for (let e = 0; e < u.t.length; e++) f = u.t[e] = Math.min(d, Math.max(f, u.t[e]));
 		a.splice(s, 0, {
 			a: r,
@@ -2376,19 +2376,19 @@ var di = class {
 	#U() {
 		if (!this.#r) return;
 		let e = !this.#b().some((e) => this.#P(e)), t = this.now();
-		!e && t - this.#f < this.#p ? this.#m = !0 : (this.#m = !1, this.#f = t, this.#p = e ? M : Math.min(8 * M, this.#p * 2), this.rev++, e && this.#k(), this.#G());
+		!e && t - this.#f < this.#p ? this.#m = !0 : (this.#m = !1, this.#f = t, this.#p = e ? N : Math.min(8 * N, this.#p * 2), this.rev++, e && this.#k(), this.#G());
 	}
 	#W() {
 		let e = this.#b().reverse().filter((e) => this.#P(e));
 		if (!e.length) return "";
-		let t = (e) => new Date(e + 8 * A).toISOString().slice(11, 16), n = (e) => `${+e.slice(4, 6)}/${+e.slice(6)}`, r = this.#_, i = this.#I("rest"), a = r || i;
+		let t = (e) => new Date(e + 8 * j).toISOString().slice(11, 16), n = (e) => `${+e.slice(4, 6)}/${+e.slice(6)}`, r = this.#_, i = this.#I("rest"), a = r || i;
 		if (!a) {
-			let t = e.filter((e) => this.#P(e).t1 < this.now() - ri);
+			let t = e.filter((e) => this.#P(e).t1 < this.now() - ii);
 			return t.length ? `${t.map(n).join("、")} 有一段還補不到，會自動再試` : `補前面的成交…${n(e[0])}`;
 		}
 		if (a === r || !this.#e.get(a)?.parts.length) return `補前面的成交…${n(a)}`;
 		let o = this.#P(a), s = e.filter((e) => e === this.#y() || (this.#g.get(e) ?? 0) > this.now()).reduce((e, t) => e + this.#F(t), 0), c = Math.ceil(s / 1e3 / this.gate.bg * Math.max(1, this.gate.watched.size));
-		return `補前面的成交…${n(a)} ${t(I(a))}～${t(o.t1)}${Number.isFinite(c) ? `（約 ${c} 分鐘）` : ""}`;
+		return `補前面的成交…${n(a)} ${t(F(a))}～${t(o.t1)}${Number.isFinite(c) ? `（約 ${c} 分鐘）` : ""}`;
 	}
 	#G() {
 		let e = this.#c, t = e.msg.replaceAll("Binance", "幣安"), n = "connecting", r = t || "連線中…";
@@ -2413,14 +2413,14 @@ var di = class {
 	#K() {
 		if (this.#r) return;
 		let e = this.now() - this.#d;
-		e > M && this.gate.opening.delete(this);
-		let t = L(this.#y(), -1);
+		e > N && this.gate.opening.delete(this);
+		let t = I(this.#y(), -1);
 		(this.#e.get(this.#y())?.n || this.#x().length) && (this.#c.state === "live" ? this.#I("zip") !== t || e > this.holdMs : e > 2 * this.holdMs) && (this.#r = !0, this.#f = this.now(), this.gate.opening.delete(this), this.#G());
 	}
 	#q() {
-		if (this.#K(), this.#m && this.now() - this.#f >= this.#p && this.#U(), this.#G(), this.now() - this.#u < (this.#b().some((e) => this.#P(e)) ? 2 : 5) * M) return;
+		if (this.#K(), this.#m && this.now() - this.#f >= this.#p && this.#U(), this.#G(), this.now() - this.#u < (this.#b().some((e) => this.#P(e)) ? 2 : 5) * N) return;
 		let e = this.#y();
-		for (let [t, n] of this.#e) t < e && !n.tight && !n.disk && this.now() > I(t) + j + 10 * M && (this.#D(t), this.#h = Math.max(this.#h, I(t) + j));
+		for (let [t, n] of this.#e) t < e && !n.tight && !n.disk && this.now() > F(t) + M + 10 * N && (this.#D(t), this.#h = Math.max(this.#h, F(t) + M));
 		this.#k();
 	}
 	attach(e, { from: t, after: n } = {}) {
@@ -2433,16 +2433,16 @@ var di = class {
 			rev: this.rev
 		});
 		else {
-			let r = Number.isFinite(t) ? t : Number.isFinite(n) ? n + 1 : this.now() - j;
+			let r = Number.isFinite(t) ? t : Number.isFinite(n) ? n + 1 : this.now() - M;
 			for (let t of this.#x()) {
-				if (I(t) + j + A < r) continue;
+				if (F(t) + M + j < r) continue;
 				let n = this.#e.get(t);
 				if (n.disk) try {
 					n = this.#C(t);
 				} catch {
 					continue;
 				}
-				for (let t of n.parts) t.t[t.t.length - 1] >= r && this.#N([e], t, ur(t.t, r));
+				for (let t of n.parts) t.t[t.t.length - 1] >= r && this.#N([e], t, lr(t.t, r));
 			}
 			e.send("status", {
 				...this.#l,
@@ -2461,12 +2461,12 @@ var di = class {
 		if (clearTimeout(this.#s), this.#i) return;
 		this.#w();
 		let e = this.#i = Date.now() + Math.random();
-		this.#d = this.#u = this.#f = this.now(), this.#p = M, this.#r || this.gate.opening.add(this), this.#a = this.base.attach({
+		this.#d = this.#u = this.#f = this.now(), this.#p = N, this.#r || this.gate.opening.add(this), this.#a = this.base.attach({
 			send: (e, t) => {
 				e === "status" && (this.#c = t, this.#K(), this.#G());
 			},
 			end() {}
-		}, { after: this.now() + j }), this.#o = setInterval(() => {
+		}, { after: this.now() + M }), this.#o = setInterval(() => {
 			if (e === this.#i) try {
 				this.#q();
 			} catch {}
@@ -2485,13 +2485,13 @@ var di = class {
 			this.#t.clear();
 		}
 	}
-}, na = class {
+}, ra = class {
 	#e = {};
 	#t = null;
 	#n = 0;
 	constructor(e, t, { fetcher: n = fetch, now: r = Date.now } = {}) {
 		Object.assign(this, {
-			mkt: R[t],
+			mkt: L[t],
 			dir: e,
 			file: S(e, "days.json"),
 			fetcher: n,
@@ -2502,7 +2502,7 @@ var di = class {
 		} catch {}
 	}
 	async get() {
-		return !this.#e[L(F(this.now()), -1)] && this.now() >= this.#n && await (this.#t ??= this.#r().catch(() => {
+		return !this.#e[I(P(this.now()), -1)] && this.now() >= this.#n && await (this.#t ??= this.#r().catch(() => {
 			this.#n = this.now() + 3e4;
 		}).finally(() => {
 			this.#t = null;
@@ -2514,9 +2514,9 @@ var di = class {
 	async #r() {
 		let e = await this.fetcher(`https://fapi.binance.com/fapi/v1/klines?symbol=${this.mkt.sym}&interval=1d&limit=61`, { signal: AbortSignal.timeout(8e3) });
 		if (!e.ok) throw Error(`HTTP ${e.status}`);
-		let t = this.mkt.scale, n = {}, r = F(this.now());
+		let t = this.mkt.scale, n = {}, r = P(this.now());
 		for (let i of await e.json()) {
-			let e = F(i[0]), a = i.slice(1, 5).map((e) => Math.round(Number(e) * t) / t);
+			let e = P(i[0]), a = i.slice(1, 5).map((e) => Math.round(Number(e) * t) / t);
 			e < r && a.every((e) => e > 0) && (n[e] = a);
 		}
 		if (!Object.keys(n).length) throw Error("沒有資料");
@@ -2525,11 +2525,11 @@ var di = class {
 			this.dir, g(`${this.file}.tmp`, JSON.stringify({ ohlc: n })), v(`${this.file}.tmp`, this.file);
 		} catch {}
 	}
-}, ra = 36e5, ia = 864e5, aa = (e) => /\d{8}/.exec(e)[0], oa = class {
+}, ia = 36e5, aa = 864e5, oa = (e) => /\d{8}/.exec(e)[0], sa = class {
 	#e = null;
 	#t = /* @__PURE__ */ new Map();
 	constructor(e, { days: t = 7, quick: n = 3e4, onHeal: r = () => {}, ...i } = {}) {
-		R["xau-b"] = {
+		L["xau-b"] = {
 			id: "xau-b",
 			sym: "XAUUSDT",
 			file: "XAUB",
@@ -2540,11 +2540,11 @@ var di = class {
 			loose: !1,
 			days: t,
 			quick: n,
-			day: F,
-			open: I,
+			day: P,
+			open: F,
 			live: "Binance 黃金即時（真實成交）",
 			rest: ""
-		}, this.c = new ta(S(e, "base"), "xau-b", {
+		}, this.c = new na(S(e, "base"), "xau-b", {
 			...i,
 			quick: n
 		}), this.onHeal = r, this.always = !1, this.msg = "";
@@ -2552,22 +2552,22 @@ var di = class {
 	#n() {
 		let e = this.c.files(), t = /* @__PURE__ */ new Map(), n = Date.now();
 		for (let r of e) {
-			let e = I(aa(r.name));
-			for (let i = 0; i < 24 && e + i * ra < n; i++) {
-				let n = E(e + i * ra);
+			let e = F(oa(r.name));
+			for (let i = 0; i < 24 && e + i * ia < n; i++) {
+				let n = E(e + i * ia);
 				n && (t.get(n) ?? t.set(n, /* @__PURE__ */ new Set()).get(n)).add(r);
 			}
 		}
 		if (t.size > 1 && e.length) {
 			let n = [...t.keys()].sort()[0];
-			D(n) < I(aa(e[0].name)) && t.delete(n);
+			D(n) < F(oa(e[0].name)) && t.delete(n);
 		}
 		return new Map([...t].sort((e, t) => e[0] < t[0] ? -1 : 1));
 	}
 	files() {
 		return [...this.#n()].map(([e, t]) => ({
 			name: `XAU_trades_${e}.json`,
-			url: `/api/ref/XAU_trades_${e}.json?v=${[...t].map((e) => `${aa(e.name).slice(4)}n${e.url.split(".").pop()}`).join("-")}`,
+			url: `/api/ref/XAU_trades_${e}.json?v=${[...t].map((e) => `${oa(e.name).slice(4)}n${e.url.split(".").pop()}`).join("-")}`,
 			bytes: [...t].reduce((e, t) => e + t.bytes, 0)
 		}));
 	}
@@ -2590,7 +2590,7 @@ var di = class {
 	}
 	body(e) {
 		let t = D(e), n = [], r = [], i = [], a = [], o = 0;
-		for (let s of [F(t), F(t + ia - ra)]) {
+		for (let s of [P(t), P(t + aa - ia)]) {
 			let c = this.#r(s);
 			if (c) for (let s = 0; s < c.t.length; s++) c.t[s] >= t && E(c.t[s]) === e && (n.push(c.t[s] - o), o = c.t[s], r.push(c.p[s]), i.push(c.q[s]), a.push(c.s[s]));
 		}
@@ -2606,9 +2606,9 @@ var di = class {
 		return this.c.saved(), this.files();
 	}
 	#a(e) {
-		let t = F(Date.now()), n = [];
+		let t = P(Date.now()), n = [];
 		for (let r of this.files()) {
-			let i = aa(r.name), a = r.url.split("v=")[1].split("-").map((n) => n.startsWith(t.slice(4)) ? `r${e}` : n).join("-");
+			let i = oa(r.name), a = r.url.split("v=")[1].split("-").map((n) => n.startsWith(t.slice(4)) ? `r${e}` : n).join("-");
 			this.#t.get(i) !== a && (this.#t.size && n.push(i), this.#t.set(i, a));
 		}
 		n.length && this.onHeal(n);
@@ -2645,7 +2645,7 @@ var di = class {
 	stop() {
 		this.c.stop(), this.#e = null, this.#t.clear();
 	}
-}, sa = () => {
+}, ca = () => {
 	let e = 0x811c9dc5, t = 0, n = {
 		update(r) {
 			for (let t = 0; t < r.length; t++) e = Math.imul(e ^ r[t], 16777619);
@@ -2654,32 +2654,32 @@ var di = class {
 		digest: () => `${e >>> 0}.${t}`
 	};
 	return n;
-}, ca = 10, la = (e) => Math.round(e * 1e3) / 1e3, ua = 6e4, da = 5e3, z = (e) => {
+}, la = 10, ua = (e) => Math.round(e * 1e3) / 1e3, da = 6e4, eo = 5e3, R = (e) => {
 	let t = [...e].sort((e, t) => e - t);
 	return t[t.length >> 1];
-}, eo = class {
+}, to = class {
 	constructor() {
 		this.meds = [], this.min = NaN, this.cur = [];
 	}
 	at(e) {
-		let t = Math.floor(e / ua);
+		let t = Math.floor(e / da);
 		if (t !== this.min) {
 			if (this.val = void 0, this.cur.length) {
-				this.meds.push(z(this.cur)), this.meds.length > 10 && this.meds.shift();
+				this.meds.push(R(this.cur)), this.meds.length > 10 && this.meds.shift();
 				let e = this.meds.length;
 				if (e > 3) {
-					let t = z(this.meds.slice(0, -2)), n = this.meds[e - 1] - t, r = this.meds[e - 2] - t;
+					let t = R(this.meds.slice(0, -2)), n = this.meds[e - 1] - t, r = this.meds[e - 2] - t;
 					Math.abs(n) > 2 && Math.abs(r) > 2 && Math.sign(n) === Math.sign(r) && Math.abs(n - r) < 1.5 && (this.meds = this.meds.slice(-2));
 				}
 			}
 			this.cur = [], this.min = t;
 		}
-		return this.meds.length ? this.val ??= z(this.meds) : this.cur.length ? z(this.cur) : NaN;
+		return this.meds.length ? this.val ??= R(this.meds) : this.cur.length ? R(this.cur) : NaN;
 	}
 	add(e) {
 		this.cur.push(e);
 	}
-}, to = class e {
+}, no = class e {
 	constructor() {
 		this.px = NaN, this.lo = {
 			t: [],
@@ -2694,7 +2694,7 @@ var di = class {
 	save() {
 		return {
 			px: this.px,
-			b: [...this.b].map(([e, t]) => [e, t.cur.length ? [...t.meds, z(t.cur)].slice(-10) : t.meds])
+			b: [...this.b].map(([e, t]) => [e, t.cur.length ? [...t.meds, R(t.cur)].slice(-10) : t.meds])
 		};
 	}
 	static from(t) {
@@ -2702,7 +2702,7 @@ var di = class {
 		if (t) {
 			n.px = t.px ?? NaN;
 			for (let [e, r] of t.b ?? []) {
-				let t = new eo();
+				let t = new to();
 				t.meds = [...r], n.b.set(e, t);
 			}
 		}
@@ -2716,13 +2716,13 @@ var di = class {
 		e.t.push(t), e.p.push(n), this.#n(e, t);
 	}
 	#n(e, t) {
-		for (; e.h < e.t.length - 1 && e.t[e.h] < t - da;) e.h++;
+		for (; e.h < e.t.length - 1 && e.t[e.h] < t - eo;) e.h++;
 		e.h > 5e3 && (e.t = e.t.slice(e.h), e.p = e.p.slice(e.h), e.h = 0);
 	}
 	#r(e, t, n) {
 		if (!(this.px > 0)) return NaN;
 		let r = this.b.get(e);
-		r || this.b.set(e, r = new eo());
+		r || this.b.set(e, r = new to());
 		let i = r.at(t), a = n - this.px;
 		Number.isNaN(i) && (i = a), r.add(a), this.#n(this.lo, t), this.#n(this.hi, t);
 		let o = Math.min(this.px, this.lo.p[this.lo.h] ?? this.px), s = Math.max(this.px, this.hi.p[this.hi.h] ?? this.px);
@@ -2751,7 +2751,7 @@ var di = class {
 				let t = Math.sign(e.s[i]), r = 0;
 				do {
 					let a = Math.round(e.p[i] * 10);
-					c(u, a, e.q[i], r ? t * 2 : t), this.#e(u, e.p[i]), !r && e.q[i] < ca && !(i + 1 < s && e.t[i + 1] === u && e.s[i + 1] === t * 2) && o.set(a * t, n.t.length - 1), i++, r++;
+					c(u, a, e.q[i], r ? t * 2 : t), this.#e(u, e.p[i]), !r && e.q[i] < la && !(i + 1 < s && e.t[i + 1] === u && e.s[i + 1] === t * 2) && o.set(a * t, n.t.length - 1), i++, r++;
 				} while (i < s && e.t[i] === u && e.s[i] === t * 2);
 				continue;
 			}
@@ -2762,37 +2762,37 @@ var di = class {
 				let t = g[g.length - 1];
 				t && t[0] === e ? t[1] += p.q[m] : g.push([e, p.q[m]]);
 			}
-			if (r[l] = m, g.length === 1 && g[0][1] < ca) {
+			if (r[l] = m, g.length === 1 && g[0][1] < la) {
 				let [e, t] = g[0], r = o.get(e * h);
-				if (r !== void 0 && n.q[r] + t < ca) {
-					n.q[r] = la(n.q[r] + t);
+				if (r !== void 0 && n.q[r] + t < la) {
+					n.q[r] = ua(n.q[r] + t);
 					continue;
 				}
 				o.set(e * h, n.t.length);
 			}
-			g.forEach(([e, t], n) => c(u, e, la(t), n ? h * 2 : h));
+			g.forEach(([e, t], n) => c(u, e, ua(t), n ? h * 2 : h));
 		}
 		return n;
 	}
-}, B = 36e5, no = 864e5, ro = 6e4, io = 3e3, ao = (e) => new Promise((t) => setTimeout(t, e)), oo = (e, t) => {
+}, z = 36e5, ro = 864e5, io = 6e4, ao = 3e3, oo = (e) => new Promise((t) => setTimeout(t, e)), so = (e, t) => {
 	let n = 0, r = e.length;
 	for (; n < r;) {
 		let i = n + r >> 1;
 		e[i] < t ? n = i + 1 : r = i;
 	}
 	return n;
-}, so = (e) => new Date(e).toISOString().slice(0, 10), co = () => ({
+}, co = (e) => new Date(e).toISOString().slice(0, 10), lo = () => ({
 	t: [],
 	p: [],
 	q: [],
 	s: []
-}), lo = (e, t = co()) => {
+}), uo = (e, t = lo()) => {
 	for (let [, n, r, i, a] of e) {
 		let e = t.t.length - 1;
 		e >= 0 && t.t[e] === n && t.p[e] === r && t.s[e] === a ? t.q[e] = Math.round((t.q[e] + i) * 1e6) / 1e6 : (t.t.push(n), t.p.push(r), t.q.push(i), t.s.push(a));
 	}
 	return t;
-}, uo = class {
+}, es = class {
 	#e = /* @__PURE__ */ new Map();
 	#t = /* @__PURE__ */ new Set();
 	#n = /* @__PURE__ */ new Map();
@@ -2807,7 +2807,7 @@ var di = class {
 	#d = !1;
 	#f = 0;
 	#p = null;
-	constructor(e, { keepDays: t = 4, fetcher: n = (...e) => fetch(...e), Socket: r = globalThis.WebSocket, now: i = () => Date.now(), onRows: a = () => {}, onHeal: o = () => {}, onState: s = () => {}, auditMs: c = 3e5, deadMs: l = 45e3, fillMs: u = 6e5, wait: d = ao } = {}) {
+	constructor(e, { keepDays: t = 4, fetcher: n = (...e) => fetch(...e), Socket: r = globalThis.WebSocket, now: i = () => Date.now(), onRows: a = () => {}, onHeal: o = () => {}, onState: s = () => {}, auditMs: c = 3e5, deadMs: l = 45e3, fillMs: u = 6e5, wait: d = oo } = {}) {
 		Object.assign(this, {
 			dir: e,
 			keepDays: t,
@@ -2848,7 +2848,7 @@ var di = class {
 		let e = "", t = this.now(), n = [];
 		for (; n.length <= this.keepDays;) {
 			let r = E(t);
-			r && r !== e && (e = r, n.unshift(r)), t -= B;
+			r && r !== e && (e = r, n.unshift(r)), t -= z;
 		}
 		return n;
 	}
@@ -2859,7 +2859,7 @@ var di = class {
 		}).map((e) => [e.a, e.b]);
 	}
 	day(e) {
-		return this.load(), this.#e.get(e) ?? this.#_(e) ?? co();
+		return this.load(), this.#e.get(e) ?? this.#_(e) ?? lo();
 	}
 	ver(e) {
 		this.load();
@@ -2908,7 +2908,7 @@ var di = class {
 	#y(e) {
 		let t = this.#e.get(e);
 		return t || (t = m(this.#m(e)) && this.#_(e) || {
-			...co(),
+			...lo(),
 			upto: 0,
 			holes: [],
 			ids: [],
@@ -2931,7 +2931,7 @@ var di = class {
 		this.dir;
 		let t = [...this.#e.keys()].sort(), n = t[t.length - 1];
 		for (let t of [...this.#t].sort().slice(0, e ? 1 : void 0)) {
-			let e = this.#e.get(t), r = D(t), i = r + no, a = this.#m(t), o = `${a}.${process.pid}.tmp`;
+			let e = this.#e.get(t), r = D(t), i = r + ro, a = this.#m(t), o = `${a}.${process.pid}.tmp`;
 			if (!e) {
 				this.#t.delete(t);
 				continue;
@@ -2952,7 +2952,7 @@ var di = class {
 					b: Math.min(i, e.b),
 					x: e.x
 				})),
-				...t === n ? this.#C(io) : {
+				...t === n ? this.#C(ao) : {
 					ids: [],
 					floor: 0
 				},
@@ -2983,9 +2983,9 @@ var di = class {
 			for (r = t + 1; r < e.length && E(e[r][1]) === i;) r++;
 			if (!i || i < this.#h()[0]) continue;
 			let a = this.#y(i), o = e.slice(t, r);
-			if (n.add(i), this.#t.add(i), !a.t.length || o[0][1] >= a.t[a.t.length - 1]) lo(o, a);
+			if (n.add(i), this.#t.add(i), !a.t.length || o[0][1] >= a.t[a.t.length - 1]) uo(o, a);
 			else {
-				let e = lo(o), t = co(), n = oo(a.t, e.t[0]), r = 0, i = {
+				let e = uo(o), t = lo(), n = so(a.t, e.t[0]), r = 0, i = {
 					t: a.t.splice(n),
 					p: a.p.splice(n),
 					q: a.q.splice(n),
@@ -3020,8 +3020,8 @@ var di = class {
 	#w(e) {
 		let t = [];
 		for (let n of e) this.#n.has(n[0]) || n[1] < this.#r && n[1] < this.#a || (this.#n.set(n[0], n[1]), t.push(n));
-		if (this.#n.size > ro * 1.5) {
-			let e = this.#C(ro);
+		if (this.#n.size > io * 1.5) {
+			let e = this.#C(io);
 			this.#n = new Map(e.ids), this.#r = e.floor;
 		}
 		return t;
@@ -3180,17 +3180,17 @@ var di = class {
 				try {
 					for await (let { rows: t, upto: i } of this.range(r.a, r.b)) {
 						if (e !== this.#o) return;
-						let a = new Set(r.x), o = this.now() - 2 * B, s = t.filter((e) => e[1] >= r.a && e[1] <= r.b && !a.has(e[0]) && !this.#n.has(e[0])).sort((e, t) => e[1] - t[1]);
+						let a = new Set(r.x), o = this.now() - 2 * z, s = t.filter((e) => e[1] >= r.a && e[1] <= r.b && !a.has(e[0]) && !this.#n.has(e[0])).sort((e, t) => e[1] - t[1]);
 						for (let e of s) e[1] >= o && this.#n.set(e[0], e[1]);
 						r.a < o && (this.#r = Math.max(this.#r, Math.min(o, i + 1)));
 						for (let e of this.#x(s, !0) ?? []) n.add(e);
 						let c = s.filter((e) => e[1] === i).map((e) => e[0]);
 						c.length && (r.x = [...r.x, ...c]);
-						for (let e = r.a; e <= i; e += B) {
+						for (let e = r.a; e <= i; e += z) {
 							let t = E(e);
 							t && this.#e.has(t) && this.#t.add(t);
 						}
-						r.a = i, r.a >= r.b && (this.#i = this.#i.filter((e) => e !== r)), this.#v(), await ao(0);
+						r.a = i, r.a >= r.b && (this.#i = this.#i.filter((e) => e !== r)), this.#v(), await oo(0);
 					}
 				} catch {
 					if (e !== this.#o) return;
@@ -3200,7 +3200,7 @@ var di = class {
 			this.#d = !1, e === this.#o && (this.saving = !0, n.size && this.onHeal([...n]));
 		}
 	}
-}, es = class e extends uo {
+}, ts = class e extends es {
 	static id = "okx";
 	static label = "OKX";
 	wsUrl = "wss://ws.okx.com/ws/v5/business";
@@ -3257,15 +3257,15 @@ var di = class {
 		return this.#e = Math.max(this.#e, Number(e[e.length - 1]?.[0] ?? 0)), e;
 	}
 	async *range(e, t) {
-		for (; t - e > 2 * B;) {
-			let n = so(e + 8 * B), r = Date.parse(n) + no - 8 * B;
-			if (r > this.now() - 2 * B) break;
+		for (; t - e > 2 * z;) {
+			let n = co(e + 8 * z), r = Date.parse(n) + ro - 8 * z;
+			if (r > this.now() - 2 * z) break;
 			let i = await this.get(`https://static.okx.com/cdn/okex/traderecords/trades/daily/${n.replace(/-/g, "")}/XAU-USDT-SWAP-trades-${n}.zip`, {
 				raw: !0,
 				tries: 2
 			}).catch(() => null);
 			if (!i) break;
-			let a = cn(i).toString().split("\n"), o = a[0].split(","), [s, c, l, u, d] = [
+			let a = sn(i).toString().split("\n"), o = a[0].split(","), [s, c, l, u, d] = [
 				"trade_id",
 				"side",
 				"price",
@@ -3307,7 +3307,7 @@ var di = class {
 			upto: t
 		});
 	}
-}, ts = class extends uo {
+}, ns = class extends es {
 	static id = "bybit";
 	static label = "Bybit";
 	wsUrl = "wss://stream.bybit.com/v5/public/linear";
@@ -3343,8 +3343,8 @@ var di = class {
 	}
 	async *range(e, t) {
 		for (;;) {
-			let n = so(e), r = Date.parse(n) + no;
-			if (r > this.now() - +B) return;
+			let n = co(e), r = Date.parse(n) + ro;
+			if (r > this.now() - +z) return;
 			let i = await this.get(`https://public.bybit.com/trading/XAUUSDT/XAUUSDT${n}.csv.gz`, {
 				raw: !0,
 				tries: 2
@@ -3376,7 +3376,7 @@ var di = class {
 			}, e = p, p >= t) return;
 		}
 	}
-}, ns = class e extends uo {
+}, rs = class e extends es {
 	static id = "coinbase";
 	static label = "Coinbase";
 	wsUrl = "wss://advanced-trade-ws.coinbase.com";
@@ -3397,7 +3397,7 @@ var di = class {
 	async #r() {
 		let t = await this.get(`${e.api}?product_type=FUTURE&limit=1000`);
 		this.#n = this.now();
-		let n = t.products.filter((e) => /^GOL-/.test(e.product_id) && Number(e.future_product_details?.contract_size) === 1 && Date.parse(e.future_product_details.contract_expiry) > this.now() + B).sort((e, t) => (Number(t.volume_24h) || 0) - (Number(e.volume_24h) || 0));
+		let n = t.products.filter((e) => /^GOL-/.test(e.product_id) && Number(e.future_product_details?.contract_size) === 1 && Date.parse(e.future_product_details.contract_expiry) > this.now() + z).sort((e, t) => (Number(t.volume_24h) || 0) - (Number(e.volume_24h) || 0));
 		if (!n.length) throw Error("沒有黃金合約");
 		return n[0].product_id;
 	}
@@ -3405,7 +3405,7 @@ var di = class {
 		this.#e = this.#t || await this.#r(), this.#t = "";
 	}
 	stale() {
-		return this.now() - this.#n > 6 * B && (this.#n = this.now(), this.#r().then((e) => {
+		return this.now() - this.#n > 6 * z && (this.#n = this.now(), this.#r().then((e) => {
 			e !== this.#e && (this.#t = e);
 		}, () => {})), !!this.#t;
 	}
@@ -3429,44 +3429,44 @@ var di = class {
 		return (await this.get(`${e.api}/${this.#e}/ticker?limit=1000&start=${Math.floor(t / 1e3)}&end=${Math.ceil(n / 1e3)}`)).trades.map(e.row).reverse();
 	}
 	quietFrom() {
-		return this.now() - 2 * B;
+		return this.now() - 2 * z;
 	}
 	async recent(e = this.lastMs - 5e3) {
 		let t = this.now();
-		return this.#i(Math.max(Math.min(e, this.lastMs - 5e3), t - 2 * B), t + 5e3);
+		return this.#i(Math.max(Math.min(e, this.lastMs - 5e3), t - 2 * z), t + 5e3);
 	}
 	async *range(e, t) {
-		let n = 2 * B;
+		let n = 2 * z;
 		for (; e < t;) {
 			let r = Math.min(t, e + n), i = await this.#i(e, r + 1e3);
 			i.length >= 1e3 && n > 4e3 ? n = Math.floor(n / 2) : (yield {
 				rows: i.filter((t) => t[1] >= e && t[1] <= r),
 				upto: r
-			}, e = r, i.length < 400 && (n = Math.min(4 * B, n * 2)));
+			}, e = r, i.length < 400 && (n = Math.min(4 * z, n * 2)));
 		}
 	}
-}, V = 864e5, rs = (e) => new Promise((t) => setTimeout(t, e)), is = (e, t) => {
+}, B = 864e5, is = (e) => new Promise((t) => setTimeout(t, e)), as = (e, t) => {
 	let n = 0, r = e.length;
 	for (; n < r;) {
 		let i = n + r >> 1;
 		e[i] < t ? n = i + 1 : r = i;
 	}
 	return n;
-}, as = () => `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`, os = (e, t) => {
+}, os = () => `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`, ss = (e, t) => {
 	for (let n of "tpqs") for (let r of t[n]) e[n].push(r);
-}, H = () => ({
+}, V = () => ({
 	t: [],
 	p: [],
 	q: [],
 	s: []
-}), ss = (e) => {
+}), cs = (e) => {
 	let t = JSON.parse(e.toString()), n = 0;
 	return {
 		...t,
 		t: t.t.map((e) => n += e),
 		p: t.p.map((e) => e / 10)
 	};
-}, cs = class {
+}, ls = class {
 	#e = /* @__PURE__ */ new Set();
 	#t = /* @__PURE__ */ new Map();
 	#n = {
@@ -3481,9 +3481,9 @@ var di = class {
 	#a = 0;
 	#o = !1;
 	#s = !1;
-	#c = H();
+	#c = V();
 	#l = [];
-	#u = new to();
+	#u = new no();
 	#d = 0;
 	#f = [];
 	#p = 0;
@@ -3496,10 +3496,10 @@ var di = class {
 	#b = 0;
 	#x = /* @__PURE__ */ new Set();
 	constructor(e, { idleMs: t = 6e5, settleMs: n = 2e4, now: r = () => Date.now(), base: i = {}, venue: a = {}, Venues: o = [
-		es,
 		ts,
-		ns
-	], tickMs: s = 250, lazyMs: c = 3e5, soonMs: l = 5e3, lateMs: u = 3e3, gapMs: d = 12e4, quietMs: f = 65e3, cfd: p = null, Base: m = dn } = {}) {
+		ns,
+		rs
+	], tickMs: s = 250, lazyMs: c = 3e5, soonMs: l = 5e3, lateMs: u = 3e3, gapMs: d = 12e4, quietMs: f = 65e3, cfd: p = null, Base: m = un } = {}) {
 		Object.assign(this, {
 			dir: e,
 			mixDir: S(e, "mix"),
@@ -3514,7 +3514,7 @@ var di = class {
 			quietMs: f,
 			cfd: p,
 			always: !1,
-			boot: as(),
+			boot: os(),
 			rev: 0
 		}), this.base = new m(e, {
 			now: r,
@@ -3562,9 +3562,9 @@ var di = class {
 		if (t?.t.length) return Buffer.from(this.#D(this.cfd.map(t)));
 		let n = this.#E(e);
 		if (!n) return n;
-		let r = this.#T.get(e), i = this.cfd.d.cps.length, a = sa("md5").update(n).digest("hex");
-		if (r && r[0] === a && (r[1] === i || D(e) + V < this.now() - 6e5)) return r[2];
-		let o = Buffer.from(this.#D(this.cfd.map(ss(n))));
+		let r = this.#T.get(e), i = `${this.cfd.d.cps.length}.${this.cfd.rev}`, a = ca("md5").update(n).digest("hex");
+		if (r && r[0] === a && (r[1] === i || D(e) + B < this.now() - 6e5)) return r[2];
+		let o = Buffer.from(this.#D(this.cfd.map(cs(n))));
 		return this.#T.set(e, [
 			a,
 			i,
@@ -3640,7 +3640,7 @@ var di = class {
 	#j(e, t) {
 		let n = this.base.body(e);
 		if (!n) return null;
-		let r = to.from(t), i = r.run(ss(n), this.venues.map((t) => [t.id, t.day(e)]));
+		let r = no.from(t), i = r.run(cs(n), this.venues.map((t) => [t.id, t.day(e)]));
 		return i.next = r.save(), {
 			d: i,
 			m: r
@@ -3658,16 +3658,16 @@ var di = class {
 						r = JSON.parse(h(this.#S(i), "utf8"));
 					} catch {}
 					if (r?.key === t && r.next) {
-						n = r.next, await rs(5);
+						n = r.next, await is(5);
 						continue;
 					}
 					let a = this.#j(i, n);
 					if (!a) continue;
-					if (a.d.key = t, n = a.d.next, this.#k(i, a.d), this.#m.delete(i), this.#t.delete(i), await rs(30), e !== this.#a) return;
+					if (a.d.key = t, n = a.d.next, this.#k(i, a.d), this.#m.delete(i), this.#t.delete(i), await is(30), e !== this.#a) return;
 				} else this.#N(i, n);
 			}
 			if (!t.length) return;
-			this.#o = !0, this.#v = this.now(), this.boot = as(), this.rev = 0, this.#h = 0;
+			this.#o = !0, this.#v = this.now(), this.boot = os(), this.rev = 0, this.#h = 0;
 			try {
 				for (let e of b(this.mixDir)) {
 					let n = /^XAU_trades_(\d{8})\.json$/.exec(e);
@@ -3681,7 +3681,7 @@ var di = class {
 	}
 	#N(e, t) {
 		let n = this.#j(e, t);
-		n && (n.d.from = t, this.#t.set(e, n.d), this.#u = n.m, this.#c = H(), this.#l = [], this.#m.delete(e), this.#d = Math.max(this.#d, n.d.t[n.d.t.length - 1] ?? 0), this.#x.add(e));
+		n && (n.d.from = t, this.#t.set(e, n.d), this.#u = n.m, this.#c = V(), this.#l = [], this.#m.delete(e), this.#d = Math.max(this.#d, n.d.t[n.d.t.length - 1] ?? 0), this.#x.add(e));
 	}
 	healed(e) {
 		this.#h = Math.max(this.#h, 100), this.#P(e);
@@ -3709,7 +3709,7 @@ var di = class {
 						break;
 					}
 					let o = this.#j(a, r);
-					if (this.#m.delete(a), o && (o.d.key = this.#A(a), r = o.d.next, this.#k(a, o.d), this.#t.has(a) && this.#t.set(a, o.d), i = !0, await rs(30), e !== this.#a)) return;
+					if (this.#m.delete(a), o && (o.d.key = this.#A(a), r = o.d.next, this.#k(a, o.d), this.#t.has(a) && this.#t.set(a, o.d), i = !0, await is(30), e !== this.#a)) return;
 				}
 				i && t && (this.rev++, this.#V());
 			} finally {
@@ -3760,12 +3760,12 @@ var di = class {
 		if (!t && !i.length) return;
 		this.#l = a, i.sort((e, t) => e[0] - t[0]);
 		let o = this.#d + 1, s = this.#c;
-		this.#c = H();
+		this.#c = V();
 		let c = /* @__PURE__ */ new Set();
 		for (let e = 0; e < t; e++) s.t[e] < o && (s.t[e] < o - this.lateMs && (this.#h += s.q[e], c.add(E(s.t[e]))), s.t[e] = o);
 		c.delete(""), c.size && this.#P([...c]);
 		let l = new Map(this.venues.map((e) => [e.id, {
-			...H(),
+			...V(),
 			g: []
 		}]));
 		for (let [e, t, n, r, a] of i) {
@@ -3787,11 +3787,11 @@ var di = class {
 				if (!r) {
 					for (let [e, t] of this.#t) e < n && (t.next = this.#u.save(), this.#x.add(e));
 					r = {
-						...H(),
+						...V(),
 						from: this.#u.save()
 					}, this.#t.set(n, r);
 				}
-				os(r, i), r.next = null, this.#x.add(n);
+				ss(r, i), r.next = null, this.#x.add(n);
 				for (let e = 0, t; e < i.t.length; e = t) {
 					for (t = Math.min(i.t.length, e + 2e4); t < i.t.length && i.t[t] === i.t[t - 1];) t++;
 					let n = {
@@ -3843,21 +3843,21 @@ var di = class {
 			this.#B("connecting", this.#r.msg);
 			return;
 		}
-		let e = this.venues.filter((e) => e.state !== "live").map((e) => e.label), t = this.venues.map((e) => [e, e.holes()]).filter(([, e]) => e.length), n = t.filter(([e, t]) => e.id === "bybit" && t.every(([, e]) => e > Math.floor(this.now() / V) * V)), r = t.filter((e) => !n.includes(e)).map(([e]) => e.label), i = (e) => new Date(e + 288e5).toISOString().slice(11, 16), a = /休市/.test(this.#r.msg), o = (/・[^・]*補不到[^・]*/.exec(this.#r.msg)?.[0] ?? "") + (e.length ? `・${e.join("、")} 重連中，先看其他家` : "") + (r.length ? `・${r.join("、")} 前面有一段正在補` : "") + (n.length ? `・Bybit ${n[0][1].map(([e, t]) => `${i(e)}～${i(t)}`).slice(-2).join("、")} 那段要明天早上才補得到（量會少一點點）` : "");
+		let e = this.venues.filter((e) => e.state !== "live").map((e) => e.label), t = this.venues.map((e) => [e, e.holes()]).filter(([, e]) => e.length), n = t.filter(([e, t]) => e.id === "bybit" && t.every(([, e]) => e > Math.floor(this.now() / B) * B)), r = t.filter((e) => !n.includes(e)).map(([e]) => e.label), i = (e) => new Date(e + 288e5).toISOString().slice(11, 16), a = /休市/.test(this.#r.msg), o = (/・[^・]*補不到[^・]*/.exec(this.#r.msg)?.[0] ?? "") + (e.length ? `・${e.join("、")} 重連中，先看其他家` : "") + (r.length ? `・${r.join("、")} 前面有一段正在補` : "") + (n.length ? `・Bybit ${n[0][1].map(([e, t]) => `${i(e)}～${i(t)}`).slice(-2).join("、")} 那段要明天早上才補得到（量會少一點點）` : "");
 		this.#B("live", (a ? "四家已接上・期貨休市中，這段時間的成交不收，開盤自動繼續" : "四家黃金即時（真實成交）") + o + (!a && this.cfd && this.cfd.age() > 72e5 && this.now() - D(E(this.now()) || "20260101") > 36e5 ? "・CFD 報價暫時抓不到，價位照上次的差距換算" : ""));
 	}
 	attach(e, { from: t, after: n } = {}) {
 		clearTimeout(this.#p), this.start();
-		let r = Number.isFinite(t) ? t : Number.isFinite(n) ? n + 1 : this.now() - V;
+		let r = Number.isFinite(t) ? t : Number.isFinite(n) ? n + 1 : this.now() - B;
 		if (this.#o) for (let t of this.base.files().map((e) => /\d{8}/.exec(e.name)[0])) {
-			if (D(t) + V < r) continue;
+			if (D(t) + B < r) continue;
 			let n = this.#t.get(t);
 			if (!n) {
 				let e = this.#E(t);
 				if (!e) continue;
-				n = ss(e);
+				n = cs(e);
 			}
-			for (let t = is(n.t, r), i; t < n.t.length; t = i) {
+			for (let t = as(n.t, r), i; t < n.t.length; t = i) {
 				for (i = Math.min(n.t.length, t + 2e4); i < n.t.length && n.t[i] === n.t[i - 1];) i++;
 				e.send("trades", this.#z({
 					t: n.t.slice(t, i),
@@ -3878,19 +3878,25 @@ var di = class {
 			this.#e.delete(e), !this.#e.size && !this.always && (this.#p = setTimeout(() => this.stop(), this.idleMs), this.#p.unref?.());
 		};
 	}
+	get running() {
+		return !!this.#a;
+	}
+	get watched() {
+		return this.#e.size > 0;
+	}
 	start() {
 		if (clearTimeout(this.#p), this.#a) return;
 		let e = this.#a = Date.now() + Math.random();
 		this.#_ = this.now(), this.base.always = !0, this.#i = this.base.attach({
 			send: (e, t) => {
-				if (e === "trades") (this.#o || this.#s) && os(this.#c, t);
+				if (e === "trades") this.cfd?.sec?.trades(t), (this.#o || this.#s) && ss(this.#c, t);
 				else {
 					let e = this.#r.state;
 					this.#r = t, this.#o && e === t.state && this.#n.base === t.msg || this.#V(), this.#n.base = t.msg;
 				}
 			},
 			end() {}
-		}, { after: this.now() + V }), this.venues.forEach((t, n) => {
+		}, { after: this.now() + B }), this.venues.forEach((t, n) => {
 			setTimeout(() => {
 				e === this.#a && t.start();
 			}, 150 * (n + 1)).unref?.();
@@ -3908,7 +3914,7 @@ var di = class {
 			for (let e of this.#f) clearInterval(e);
 			this.#O();
 			for (let e of this.venues) e.stop();
-			this.#i?.(), this.base.always = !1, this.base.stop(), this.#o = !1, this.#t.clear(), this.#c = H(), this.#l = [], this.#u = new to(), this.#d = 0, this.#m.clear(), this.#x.clear(), this.#g = 0, this.#n = {
+			this.#i?.(), this.base.always = !1, this.base.stop(), this.#o = !1, this.#t.clear(), this.#c = V(), this.#l = [], this.#u = new no(), this.#d = 0, this.#m.clear(), this.#x.clear(), this.#g = 0, this.#n = {
 				state: "idle",
 				msg: ""
 			}, this.#r = {
@@ -3919,15 +3925,15 @@ var di = class {
 			this.#e.clear();
 		}
 	}
-}, U = 6e4, ls = 36e5, us = "https://fapi.binance.com/fapi/v1/klines?symbol=XAUUSDT&interval=1h&limit=1000", ds = "https://fapi.binance.com/fapi/v1/ticker/bookTicker?symbol=XAUUSDT", ec = "https://forex-data-feed.swissquote.com/public-quotes/bboquotes/instrument/XAU/USD", tc = (e) => {
+}, H = 6e4, U = 36e5, us = "https://fapi.binance.com/fapi/v1/klines?symbol=XAUUSDT&interval=1h&limit=1000", ds = "https://fapi.binance.com/fapi/v1/klines?symbol=XAUUSDT&interval=1m&limit=1", ec = "https://fapi.binance.com/fapi/v1/ticker/bookTicker?symbol=XAUUSDT", tc = "https://forex-data-feed.swissquote.com/public-quotes/bboquotes/instrument/XAU/USD", nc = (e) => {
 	let t = [...e].sort((e, t) => e - t), n = t.length;
 	return n ? n % 2 ? t[n >> 1] : (t[n / 2 - 1] + t[n / 2]) / 2 : NaN;
-}, nc = (e) => Math.round(e * 10) / 10;
-function rc(e, t) {
+}, rc = (e) => Math.round(e * 10) / 10;
+function ic(e, t) {
 	let n = {};
 	for (let r of e) {
 		let e = E(r[0]);
-		if (!e || D(e) + 23 * ls > t) continue;
+		if (!e || D(e) + 23 * U > t) continue;
 		let [i, a, o, s] = r.slice(1, 5).map(Number);
 		if (!(o > 0) || !(a >= o)) continue;
 		let c = n[e];
@@ -3942,13 +3948,13 @@ function rc(e, t) {
 	let r = Object.keys(n).sort();
 	return r.length && delete n[r[0]], Object.fromEntries(Object.entries(n).map(([e, t]) => [e, t.slice(0, 4)]));
 }
-function ic(e, t, n) {
-	let r = n.filter((e) => e[0] >= t + 30 * U && e[0] <= t + 210 * U).map((e) => e[1] - e[2]), i = tc(r.length >= 6 ? r : n.filter((e) => e[0] < t).slice(-24).map((e) => e[1] - e[2]));
-	return Number.isFinite(i) ? nc(e + i) : NaN;
+function ac(e, t, n) {
+	let r = n.filter((e) => e[0] >= t + 30 * H && e[0] <= t + 210 * H).map((e) => e[1] - e[2]), i = nc(r.length >= 6 ? r : n.filter((e) => e[0] < t).slice(-24).map((e) => e[1] - e[2]));
+	return Number.isFinite(i) ? rc(e + i) : NaN;
 }
-var ac = class {
-	constructor(e, { fetch: t = globalThis.fetch, now: n = Date.now, cfd: r = null } = {}) {
-		this.cfd = r, this.dir = e, this.f = t, this.now = n, this.file = S(e, "days.json"), this.timer = 0, this.busy = !1, this.nextK = 0, this.nextS = 0, this.d = {
+var oc = class {
+	constructor(e, { fetch: t = globalThis.fetch, now: n = Date.now, cfd: r = null, watched: i = () => !1, running: a = () => !0 } = {}) {
+		this.running = a, this.watched = i, this.fastT = 0, this.slowBy = 0, this.cfd = r, this.dir = e, this.f = t, this.now = n, this.file = S(e, "days.json"), this.timer = 0, this.busy = !1, this.nextK = 0, this.nextS = 0, this.nextO = 0, this.d = {
 			ohlc: {},
 			opens: {},
 			samples: []
@@ -3957,20 +3963,20 @@ var ac = class {
 			let e = JSON.parse(h(this.file, "utf8"));
 			for (let t of Object.keys(this.d)) e[t] && (this.d[t] = e[t]);
 		} catch {}
-		let i = this.cfd, a = this.d.samples;
-		i && (a.length && (i.last = a[a.length - 1][0]), i.seed(a, Object.entries(this.d.opens).map(([e, t]) => [D(e), (t.p ?? NaN) - t.spot])));
+		let o = this.cfd, s = this.d.samples;
+		o && (s.length && (o.last = s[s.length - 1][0]), o.seed(s, Object.entries(this.d.opens).map(([e, t]) => [D(e), (t.p ?? NaN) - t.spot])));
 	}
 	get() {
 		let e = {}, t = this.cfd;
 		if (t) return {
 			ohlc: Object.fromEntries(Object.entries(this.d.ohlc).map(([e, n]) => {
-				let r = t.off(D(e) + 12 * ls);
-				return [e, n.map((e) => nc(e - r))];
+				let r = t.slow(D(e) + 12 * U);
+				return [e, n.map((e) => rc(e - r))];
 			})),
-			opens: Object.fromEntries(Object.entries(this.d.opens).map(([e, t]) => [e, nc(t.spot)]))
+			opens: Object.fromEntries(Object.entries(this.d.opens).map(([e, t]) => [e, rc(t.spot)]))
 		};
 		for (let [t, n] of Object.entries(this.d.opens)) {
-			let r = n.p ?? ic(n.spot, D(t), this.d.samples);
+			let r = n.p ?? ac(n.spot, D(t), this.d.samples);
 			Number.isFinite(r) && (e[t] = r);
 		}
 		return {
@@ -3979,12 +3985,54 @@ var ac = class {
 		};
 	}
 	start() {
-		this.timer || (this.timer = setInterval(() => void this.tick(), 1e3), this.timer.unref?.(), this.tick());
+		this.timer || (this.timer = setInterval(() => void this.tick(), 1e3), this.timer.unref?.(), this.tick(), this.cfd?.sec && this.#e(1e3));
 	}
 	stop() {
-		clearInterval(this.timer), this.timer = 0;
+		clearInterval(this.timer), this.timer = 0, clearTimeout(this.fastT), this.fastT = 0;
 	}
-	async #e(e) {
+	#e(e) {
+		clearTimeout(this.fastT), this.fastT = setTimeout(() => void this.fast().then((e) => {
+			this.fastT && this.#e(e);
+		}), e), this.fastT.unref?.();
+	}
+	async fast() {
+		let e = this.now(), t = E(e);
+		if (!t || !this.running()) return 5e3;
+		try {
+			let e = await this.#i(), n = this.now();
+			e.ts >= D(t) && n - e.ts < 5e3 && this.cfd.sec.quote(n, e.mid), this.slowBy = 0;
+		} catch {
+			return this.slowBy = Math.min(3e4, this.slowBy * 2 || 2e3), this.slowBy;
+		}
+		let n = this.watched() ? 1e3 : 5e3;
+		return Math.max(200, n - (this.now() - e) % n);
+	}
+	#t(e) {
+		return !E(D(e) - 90 * H);
+	}
+	async #n(e) {
+		let t = D(e), n = [];
+		for (let e = t - U - 5 * H; e < t - U; e += 5e3) n.push(this.cfd.off(e));
+		try {
+			let e = (await this.#r(`${ds}&startTime=${t}&endTime=${t + H - 1}`))[0];
+			return Number(e?.[0]) === t ? Number(e[1]) - nc(n.filter(Number.isFinite)) : NaN;
+		} catch {
+			return NaN;
+		}
+	}
+	setOpen(e, t) {
+		if (!/^\d{8}$/.test(e) || !(D(e) <= this.now())) return "沒有這一天";
+		let n = this.d.opens[e];
+		if (t === 0) return n?.src === "user" && (n.auto ? this.d.opens[e] = n.auto : delete this.d.opens[e], this.nextO = 0, this.#a()), "";
+		let r = Object.keys(this.d.opens).sort().at(-1), i = n?.spot ?? this.d.opens[r]?.spot;
+		return !(t > 0) || i > 0 && Math.abs(t / i - 1) > .05 ? "價格差太多，看一下有沒有打錯" : (this.d.opens[e] = {
+			spot: Math.round(t * 100) / 100,
+			src: "user",
+			at: this.now(),
+			auto: n?.src === "user" ? n.auto : n
+		}, this.#a(), "");
+	}
+	async #r(e) {
 		let t = await this.f(e, {
 			signal: AbortSignal.timeout(8e3),
 			headers: { "User-Agent": "Mozilla/5.0" }
@@ -3992,15 +4040,15 @@ var ac = class {
 		if (!t.ok) throw Error(`HTTP ${t.status}`);
 		return t.json();
 	}
-	async #t() {
-		let e = (await this.#e(ec))[0], t = e?.spreadProfilePrices?.[0], n = (Number(t?.bid) + Number(t?.ask)) / 2;
+	async #i() {
+		let e = (await this.#r(tc))[0], t = e?.spreadProfilePrices?.[0], n = (Number(t?.bid) + Number(t?.ask)) / 2;
 		if (!(n > 0) || !(e.ts > 0)) throw Error("報價格式不對");
 		return {
 			mid: n,
 			ts: Number(e.ts)
 		};
 	}
-	#n() {
+	#a() {
 		try {
 			this.dir;
 			let e = this.file + ".tmp";
@@ -4012,43 +4060,55 @@ var ac = class {
 			this.busy = !0;
 			try {
 				let e = this.now(), t = E(e), n = t ? D(t) : 0;
-				if (t && !this.d.opens[t] && e - n < 5 * U) {
+				if (t && this.cfd && !this.d.opens[t] && e >= n + 2e3 && e >= this.nextO && !this.#t(t)) {
+					this.nextO = e + 2e4;
+					let r = await this.#n(t);
+					if (r > 0 && !this.d.opens[t]) {
+						this.d.opens[t] = {
+							spot: Math.round(r * 100) / 100,
+							src: "perp",
+							at: n
+						}, this.#a();
+						return;
+					}
+				}
+				if (t && !this.d.opens[t] && e - n < (this.cfd ? 15 : 5) * H && (!this.cfd || this.#t(t))) {
 					try {
-						let e = await this.#t();
-						e.ts >= n && (this.d.opens[t] = {
+						let e = await this.#i();
+						e.ts >= n && !this.d.opens[t] && (this.d.opens[t] = {
 							spot: Math.round(e.mid * 1e3) / 1e3,
 							src: "swissquote",
 							at: e.ts
-						}, this.#n());
+						}, this.#a());
 					} catch {}
 					return;
 				}
-				if (t && e - n >= 30 * U && e >= this.nextS) {
-					this.nextS = e + 5 * U;
+				if (t && e - n >= 30 * H && e >= this.nextS) {
+					this.nextS = e + 5 * H;
 					try {
-						let [t, n] = await Promise.all([this.#t(), this.#e(ds)]), r = (Number(n.bidPrice) + Number(n.askPrice)) / 2;
-						if (r > 0 && e - t.ts < U) {
+						let [t, n] = await Promise.all([this.#i(), this.#r(ec)]), r = (Number(n.bidPrice) + Number(n.askPrice)) / 2;
+						if (r > 0 && e - t.ts < H) {
 							this.d.samples.push([
 								e,
 								Math.round(r * 1e3) / 1e3,
 								Math.round(t.mid * 1e3) / 1e3
-							]), this.cfd?.note(e, r, t.mid), this.d.samples = this.d.samples.filter((t) => e - t[0] < 96 * ls);
-							for (let [t, n] of Object.entries(this.d.opens)) if (n.p === void 0 && e - D(t) > 215 * U) {
-								let e = ic(n.spot, D(t), this.d.samples);
+							]), this.cfd?.note(e, r, t.mid), this.d.samples = this.d.samples.filter((t) => e - t[0] < 96 * U);
+							for (let [t, n] of Object.entries(this.d.opens)) if (n.p === void 0 && e - D(t) > 215 * H) {
+								let e = ac(n.spot, D(t), this.d.samples);
 								Number.isFinite(e) && (n.p = e);
 							}
 							let n = Object.keys(this.d.opens).sort();
 							for (let e of n.slice(0, -60)) delete this.d.opens[e];
-							this.#n();
+							this.#a();
 						}
 					} catch {}
 					return;
 				}
 				if (e >= this.nextK) {
-					this.nextK = e + 5 * U;
+					this.nextK = e + 5 * H;
 					try {
-						let t = rc(await this.#e(us), e);
-						Object.keys(t).sort().length >= 20 && (this.d.ohlc = t, this.nextK = e + ls, this.#n());
+						let t = ic(await this.#r(us), e);
+						Object.keys(t).sort().length >= 20 && (this.d.ohlc = t, this.nextK = e + U, this.#a());
 					} catch {}
 				}
 			} finally {
@@ -4056,12 +4116,107 @@ var ac = class {
 			}
 		}
 	}
-}, oc = 6e4, sc = (e) => Math.round(e * 10) / 10, cc = (e) => {
+}, sc = 86400, cc = -32768, lc = 864e5, uc = (e, t, n) => Math.max(Math.min(e, t), Math.min(Math.max(e, t), n)), dc = (e, t, n, r) => e - n > 2e3 ? t : n - e > 2e3 ? r : (r + t) / 2, el = () => new Int16Array(sc).fill(cc), tl = (e) => {
+	try {
+		let t = h(e);
+		if (t.length !== 172800) return null;
+		let n = new Int16Array(sc);
+		for (let e = 0; e < sc; e++) n[e] = t[e * 2] | t[e * 2 + 1] << 8;
+		return n;
+	} catch {
+		return null;
+	}
+}, nl = (e) => Buffer.from(e.buffer, e.byteOffset, e.byteLength), rl = class {
+	constructor(e, { keep: t = 9, now: n = () => Date.now() } = {}) {
+		this.now = n, this.lag = 2e3, this.lagT = 0, this.dead = !1, this.dir = S(e, "gap"), this.keep = t, this.days = /* @__PURE__ */ new Map(), this.cur = null, this.a = this.b = 0, this.hi = 0, this.b1 = this.a1 = null, this.g = [
+			NaN,
+			NaN,
+			-1e9
+		], this.fd = 0, this.fday = "";
+	}
+	file(e, t = !1) {
+		return S(this.dir, `${t ? "fill" : "gap"}_${e}.bin`);
+	}
+	#e(e) {
+		let t = this.days.get(e);
+		return t || (t = {
+			live: tl(this.file(e)),
+			fill: tl(this.file(e, !0))
+		}, this.days.set(e, t), this.days.size > 12 && this.days.delete(this.days.keys().next().value), t);
+	}
+	at(e) {
+		if (!(e >= this.a && e < this.b)) {
+			let t = E(e);
+			if (!t) return NaN;
+			this.a = D(t), this.b = this.a + lc, this.cur = this.#e(t);
+		}
+		let { live: t, fill: n } = this.cur, r = Math.floor((e - this.a) / 1e3);
+		if (t) {
+			for (let e = r, n = Math.max(0, r - 60); e >= n; e--) if (t[e] !== -32768) return t[e] / 100;
+		}
+		if (n) {
+			for (let e = r, t = Math.max(0, r - 60); e >= t; e--) if (n[e] !== -32768) return n[e] / 100;
+		}
+		return NaN;
+	}
+	trades(e) {
+		let t = this.now(), n = t - e.t[e.t.length - 1];
+		e.t.length && (this.lag = Math.max(-15e3, Math.min(this.lag + Math.max(0, t - this.lagT) * .01, n, 15e3)), this.lagT = t);
+		for (let t = e.t.length - 1, n = !1, r = !1; t >= 0 && !(r && n); t--) e.s[t] > 0 ? n || (n = !0, this.b1 = [e.t[t], e.p[t]]) : r || (r = !0, this.a1 = [e.t[t], e.p[t]]);
+	}
+	quote(e, t) {
+		let { a1: n, b1: r } = this;
+		if (this.dead || !n || !r || e - Math.max(n[0], r[0]) - this.lag > 3e3 || !(t > 0)) return !1;
+		let i = dc(...r, ...n) - t;
+		if (Math.abs(i) > 60) return !1;
+		let a = this.g;
+		e - a[2] > 15e3 && (a[0] = a[1] = i);
+		let o = Math.round(uc(i, a[0], a[1]) * 100);
+		a[1] = a[0], a[0] = i, a[2] = e;
+		let s = (Math.floor(Math.max(e, this.hi) / 1e3) + 1) * 1e3, c = E(s);
+		if (!c) return !1;
+		let l = this.#e(c), u = Math.floor((s - D(c)) / 1e3);
+		return l.live ??= el(), l.live[u] === -32768 && (l.live[u] = o, this.#t(c, l.live, u), !0);
+	}
+	#t(e, t, n) {
+		try {
+			if (this.fday !== e) {
+				this.close(), this.dir;
+				let n = this.file(e), r = !1;
+				try {
+					r = _(n).size === sc * 2;
+				} catch {}
+				r || (g(`${n}.tmp`, nl(t)), v(`${n}.tmp`, n), this.#n(e)), this.fd = ne(n, "r+"), this.fday = e;
+			}
+			re(this.fd, nl(t), n * 2, 2, n * 2);
+		} catch {
+			this.close();
+		}
+	}
+	#n(e) {
+		try {
+			let t = b(this.dir).filter((e) => /^(gap|fill)_\d{8}\.bin$/.test(e)), n = [...new Set(t.map((e) => e.slice(-12, -4)))].filter((t) => t < e).sort().slice(0, -this.keep);
+			for (let e of t) n.includes(e.slice(-12, -4)) && y(S(this.dir, e));
+		} catch {}
+	}
+	reload(e) {
+		this.days.delete(e), this.a = this.b = 0;
+	}
+	stop() {
+		this.dead = !0, this.close();
+	}
+	close() {
+		if (this.fd) try {
+			ie(this.fd);
+		} catch {}
+		this.fd = 0, this.fday = "";
+	}
+}, il = 6e4, al = (e) => Math.round(e * 10) / 10, ol = (e) => {
 	let t = [...e].sort((e, t) => e - t), n = t.length;
 	return n % 2 ? t[n >> 1] : (t[n / 2 - 1] + t[n / 2]) / 2;
-}, lc = 5.9, uc = 7, dc = .1, el = class {
-	constructor(e, { now: t = () => Date.now() } = {}) {
-		this.file = S(e, "cfd.json"), this.dir = e, this.now = t, this.d = {
+}, sl = 5.9, cl = 7, ll = .1, ul = class {
+	constructor(e, { now: t = () => Date.now(), sec: n = !1 } = {}) {
+		this.sec = n ? new rl(e, { now: t }) : null, this.rev = 0, this.file = S(e, "cfd.json"), this.dir = e, this.now = t, this.d = {
 			v: 1,
 			at: 0,
 			base: 0,
@@ -4080,10 +4235,10 @@ var ac = class {
 	}
 	seed(e, t = []) {
 		if (this.known || !e.length) return;
-		let n = t.filter((t) => t[0] < e[0][0] && Number.isFinite(t[1])).sort((e, t) => e[0] - t[0]).map(([e, t]) => [e, sc(t)]);
+		let n = t.filter((t) => t[0] < e[0][0] && Number.isFinite(t[1])).sort((e, t) => e[0] - t[0]).map(([e, t]) => [e, al(t)]);
 		this.d.cps = n;
 		for (let t of e) this.#e(t[0], t[1] - t[2]);
-		this.d.cps[0][0] = 0, this.d.at = this.now(), this.d.base = sc(this.d.cps[this.d.cps.length - 1][1]), this.last = e[e.length - 1][0], this.#t();
+		this.d.cps[0][0] = 0, this.d.at = this.now(), this.d.base = al(this.d.cps[this.d.cps.length - 1][1]), this.last = e[e.length - 1][0], this.#t();
 	}
 	note(e, t, n) {
 		let r = t - n;
@@ -4100,13 +4255,17 @@ var ac = class {
 		this.last = e, this.#e(e, r), i && (this.d.cps[0][0] = 0, this.d.at = this.now(), this.d.base = this.d.cps[0][1]), this.d.cps.length !== a && this.#t(), i && this.onFirst();
 	}
 	#e(e, t) {
-		this.w.push(t), this.w.length > uc && this.w.shift();
-		let n = this.d.cps, r = cc(this.w), i = n.length ? n[n.length - 1][1] : NaN;
-		n.length ? Math.abs(r - i) < .08 || n.push([Math.max(e + oc, n[n.length - 1][0] + 1), sc(i + (r > i ? dc : -.1))]) : n.push([e + oc, sc(r)]);
+		this.w.push(t), this.w.length > cl && this.w.shift();
+		let n = this.d.cps, r = ol(this.w), i = n.length ? n[n.length - 1][1] : NaN;
+		n.length ? Math.abs(r - i) < .08 || n.push([Math.max(e + il, n[n.length - 1][0] + 1), al(i + (r > i ? ll : -.1))]) : n.push([e + il, al(r)]);
 	}
 	off(e) {
+		let t = this.sec ? this.sec.at(e) : NaN;
+		return t === t ? t : this.slow(e);
+	}
+	slow(e) {
 		let t = this.d.cps;
-		if (!t.length) return lc;
+		if (!t.length) return sl;
 		let n = this.hint;
 		if (n >= t.length || t[n][0] > e || n + 1 < t.length && t[n + 1][0] <= e) {
 			let r = 0, i = t.length;
@@ -4122,19 +4281,29 @@ var ac = class {
 		return Math.round((t - this.off(e)) * 10) / 10;
 	}
 	map(e) {
-		let t = Array(e.t.length);
-		for (let n = 0; n < t.length; n++) t[n] = this.price(e.t[n], e.p[n]);
+		let t = e.t.length, n = Array(t);
+		this.sec && t && e.t[t - 1] > this.sec.hi && (this.sec.hi = e.t[t - 1]);
+		for (let t = 0; t < n.length; t++) n[t] = this.price(e.t[t], e.p[t]);
 		return {
 			...e,
-			p: t
+			p: n
 		};
+	}
+	refill(e) {
+		if (this.sec && e.length) {
+			for (let t of e) this.sec.reload(t);
+			this.rev++, this.onFirst();
+		}
+	}
+	stop() {
+		this.sec?.stop();
 	}
 	page() {
 		return this.known ? {
 			d: this.d.base,
 			at: this.d.at
 		} : {
-			d: lc,
+			d: sl,
 			at: this.now()
 		};
 	}
@@ -4148,15 +4317,15 @@ var ac = class {
 			g(e, JSON.stringify(this.d)), v(e, this.file);
 		} catch {}
 	}
-}, W = "ref", tl = (e) => new Promise((t) => setTimeout(t, e)), G = !1, K = "", q = null, J = !1, nl = Date.now(), rl = {}, Y = (e) => {
-	rl[e] ??= Date.now() - nl;
-}, X = new di({
+}, W = "ref", dl = (e) => new Promise((t) => setTimeout(t, e)), G = !1, K = "", q = null, J = !1, eu = Date.now(), tu = {}, Y = (e) => {
+	tu[e] ??= Date.now() - eu;
+}, X = new ea({
 	perMin: 95,
 	bg: 80
-}), il = (e) => ai(e), al, ol = new Promise((e) => {
-	al = e;
+}), nu = (e) => oi(e), ru, iu = new Promise((e) => {
+	ru = e;
 });
-async function sl(e) {
+async function au(e) {
 	G = e.lite, e.bg && Object.assign(X, {
 		bg: e.bg,
 		perMin: e.bg + 15
@@ -4165,7 +4334,7 @@ async function sl(e) {
 		let t = await fetch(`${e.base}x/ok`, { signal: AbortSignal.timeout(2500) });
 		t.ok && (await t.text()).trim() === "edge1" && (K = `${e.base}x/`);
 	} catch {}
-	if (q = new or({
+	if (q = new ar({
 		edge: K,
 		onLimit: (e) => X.block(e)
 	}), navigator.locks) {
@@ -4175,34 +4344,34 @@ async function sl(e) {
 		navigator.locks.request("orderflow-data", () => (J && (J = !1, Object.assign(X, {
 			perMin: 95,
 			bg: 80
-		})), e(!0), new Promise(() => {}))).catch(() => e(!0)), await Promise.race([t, tl(300)]) || (J = !0, Object.assign(X, {
+		})), e(!0), new Promise(() => {}))).catch(() => e(!0)), await Promise.race([t, dl(300)]) || (J = !0, Object.assign(X, {
 			perMin: 25,
 			bg: 10
 		}));
 	}
-	le(() => !J), setTimeout(() => void de(), 6e4), al();
+	le(() => !J), setTimeout(() => void de(), 6e4), ru();
 }
-var cl = null, ll = null;
-function ul(e) {
+var ou = null, su = null;
+function cu(e) {
 	if (e.base.c.running) try {
 		e.saved();
 		for (let t of e.venues) t.save(!0);
 	} catch {}
 }
-async function dl(e) {
+async function lu(e) {
 	let t = NaN, n = (e) => q.fetch(e, { signal: AbortSignal.timeout(2500) }).then((e) => e.json());
 	try {
 		let [e, r] = await Promise.all([n("https://forex-data-feed.swissquote.com/public-quotes/bboquotes/instrument/XAU/USD"), n("https://fapi.binance.com/fapi/v1/ticker/bookTicker?symbol=XAUUSDT")]), i = e[0].spreadProfilePrices[0];
 		Date.now() - e[0].ts < 12e4 && (t = (Number(r.bidPrice) + Number(r.askPrice)) / 2 - (i.bid + i.ask) / 2);
 	} catch {}
-	let r = e.d.cps, i = r.length ? r[r.length - 1][1] : lc, a = Math.abs(t) < 60 && Math.abs(t - i) > 2.5, o = a ? Math.round(t * 10) / 10 : i, s = Date.now();
+	let r = e.d.cps, i = r.length ? r[r.length - 1][1] : sl, a = Math.abs(t) < 60 && Math.abs(t - i) > 2.5, o = a ? Math.round(t * 10) / 10 : i, s = Date.now();
 	r.length ? a && r.push([s, o]) : Object.assign(e.d, {
 		at: s,
 		base: o,
 		cps: [[0, o]]
 	});
 }
-var eu = (e) => class extends e {
+var uu = (e) => class extends e {
 	holes() {
 		return [];
 	}
@@ -4211,20 +4380,20 @@ var eu = (e) => class extends e {
 	}
 	set ready(e) {}
 };
-async function tu() {
-	return cl ??= (async () => {
-		await ol, await x(`${W}/venues`), await x(`${W}/mix`), await x(`${W}/base`), await x(`${W}/gold`), Y("load");
-		let e = new el(`${W}/gold`);
-		ll = new ac(`${W}/gold`, {
+async function du() {
+	return ou ??= (async () => {
+		await iu, await x(`${W}/venues`), await x(`${W}/mix`), await x(`${W}/base`), await x(`${W}/gold`), Y("load");
+		let e = new ul(`${W}/gold`);
+		su = new oc(`${W}/gold`, {
 			cfd: e,
 			fetch: q.fetch
 		});
-		let t = dl(e).then(() => {
-			ll.start(), Y("cfd");
-		}), n = new cs(W, {
+		let t = lu(e).then(() => {
+			su.start(), Y("cfd");
+		}), n = new ls(W, {
 			cfd: e,
-			Base: oa,
-			Venues: [es, ...K ? [ts, ns] : [eu(ts), eu(ns)]],
+			Base: sa,
+			Venues: [ts, ...K ? [ns, rs] : [uu(ns), uu(rs)]],
 			idleMs: G ? 3e4 : 6e5,
 			settleMs: 6e3,
 			gapMs: 2e4,
@@ -4237,30 +4406,30 @@ async function tu() {
 				days: G ? 4 : 8,
 				gate: X,
 				fetcher: q.fetch,
-				unzip: il,
+				unzip: nu,
 				holdMs: 8e3,
 				onHeal: (e) => n.healed(e)
 			}
 		});
-		n.start(), await t, setTimeout(() => ul(n), 12e3), setInterval(() => ul(n), 45e3);
+		n.start(), await t, setTimeout(() => cu(n), 12e3), setInterval(() => cu(n), 45e3);
 		let r = setInterval(() => {
 			n.base.c.running && n.base.files().length && Y("base");
 			for (let e of n.venues) e.ready && Y(e.id);
-			iu(n.files()) && (Y("built"), clearInterval(r));
+			nd(n.files()) && (Y("built"), clearInterval(r));
 		}, 50);
 		return n;
 	})();
 }
-var Z = /* @__PURE__ */ new Map(), nu = /* @__PURE__ */ new Map();
-for (let e of cr) R[e.id].quick = Math.max(R[e.id].quick, 2e4);
-async function ru(e) {
-	if (await ol, Z.has(e)) return Z.get(e);
+var Z = /* @__PURE__ */ new Map(), ed = /* @__PURE__ */ new Map();
+for (let e of sr) L[e.id].quick = Math.max(L[e.id].quick, 2e4);
+async function td(e) {
+	if (await iu, Z.has(e)) return Z.get(e);
 	let t = `${W}/crypto/${e}`;
-	if (await x(t), G && (R[e].days = Math.min(R[e].days, 2)), Z.has(e)) return Z.get(e);
-	let n = new ta(t, e, {
+	if (await x(t), G && (L[e].days = Math.min(L[e].days, 2)), Z.has(e)) return Z.get(e);
+	let n = new na(t, e, {
 		gate: X,
 		fetcher: q.fetch,
-		unzip: il,
+		unzip: nu,
 		holdMs: 8e3,
 		idleMs: G ? 2e4 : 3e5
 	});
@@ -4279,30 +4448,30 @@ setInterval(() => {
 		Z.has(e) || se(`${W}/crypto/${e}`);
 	}));
 }, 3e4);
-var Q = (e) => Object.hasOwn(R, e ?? "") && e !== "xau-b", $ = (e, t = 200) => ({
+var Q = (e) => Object.hasOwn(L, e ?? "") && e !== "xau-b", $ = (e, t = 200) => ({
 	status: t,
 	type: "application/json",
 	body: JSON.stringify(e)
-}), iu = (e) => e.length && !e[0].boot?.endsWith("-pre");
-async function au(e, t) {
+}), nd = (e) => e.length && !e[0].boot?.endsWith("-pre");
+async function rd(e, t) {
 	let n = e.searchParams.get("mkt") ?? "xau", r = e.pathname;
 	if (r === "/api/files") {
-		let e = Q(n), r = e ? await ru(n) : await tu();
+		let e = Q(n), r = e ? await td(n) : await du();
 		e && !r.running && (r.used = !0, r.start());
 		let i = r.files().length > 0;
-		for (let e = 0; !iu(r.files()) && e < (i || t ? 160 : 0); e++) await tl(50);
+		for (let e = 0; !nd(r.files()) && e < (i || t ? 160 : 0); e++) await dl(50);
 		let a = r.files();
-		return $(iu(a) ? a : []);
+		return $(nd(a) ? a : []);
 	}
 	if (r === "/api/ref/days") {
-		if (!Q(n)) return await tu(), $(ll.get());
-		await ol;
-		let e = nu.get(n);
-		return e || (await ru(n), nu.set(n, e = new na(`${W}/crypto/${n}`, n, { fetcher: q.fetch }))), $(await e.get());
+		if (!Q(n)) return await du(), $(su.get());
+		await iu;
+		let e = ed.get(n);
+		return e || (await td(n), ed.set(n, e = new ra(`${W}/crypto/${n}`, n, { fetcher: q.fetch }))), $(await e.get());
 	}
 	let i = /^\/api\/ref\/([A-Z0-9]{1,12})_trades_(\d{8})\.json$/.exec(r);
 	if (i) {
-		let e = i[1].toLowerCase(), t = (e === "xau" ? await tu() : Q(e) ? await ru(e) : null)?.body(i[2]);
+		let e = i[1].toLowerCase(), t = (e === "xau" ? await du() : Q(e) ? await td(e) : null)?.body(i[2]);
 		return t ? {
 			status: 200,
 			type: "application/json",
@@ -4315,9 +4484,9 @@ async function au(e, t) {
 		ranges: []
 	}) : $({ error: "not found" }, 404);
 }
-async function ou(e, t) {
+async function id(e, t) {
 	let n = e.searchParams.get("mkt"), r = (t) => e.searchParams.has(t) ? Number(e.searchParams.get(t)) : NaN, i = () => {}, a = !1, o = 0;
-	return e.searchParams.get("source") === "binance" ? ((Q(n) ? ru(n) : tu()).then((e) => {
+	return e.searchParams.get("source") === "binance" ? ((Q(n) ? td(n) : du()).then((e) => {
 		if (a) return;
 		e.used = !0;
 		let s = Q(n), c = !s && !K;
@@ -4344,13 +4513,13 @@ async function ou(e, t) {
 		msg: "網頁版只有真的即時行情，要重看以前的請用回放"
 	}), () => {});
 }
-function su(e) {
+function ad(e) {
 	let t = /* @__PURE__ */ new Map(), n = 0;
 	e.onmessage = async ({ data: r }) => {
 		if (r.k === "get") {
 			let t;
 			try {
-				t = await au(new URL(r.url, "http://x"), r.url.startsWith("/api/files") && n++ > 0);
+				t = await rd(new URL(r.url, "http://x"), r.url.startsWith("/api/files") && n++ > 0);
 			} catch (e) {
 				t = $({ error: String(e?.message ?? e) }, 500);
 			}
@@ -4359,7 +4528,7 @@ function su(e) {
 				id: r.id,
 				...t
 			}, t.body instanceof ArrayBuffer ? [t.body] : []);
-		} else if (r.k === "live") t.set(r.id, await ou(new URL(r.url, "http://x"), (t, n) => e.postMessage({
+		} else if (r.k === "live") t.set(r.id, await id(new URL(r.url, "http://x"), (t, n) => e.postMessage({
 			k: "ev",
 			id: r.id,
 			event: t,
@@ -4374,12 +4543,12 @@ function su(e) {
 }
 self.onmessage = (e) => {
 	let t = e.data;
-	t.k === "init" ? sl(t) : t.k === "port" ? su(e.ports[0]) : t.k === "ping" ? self.postMessage({
+	t.k === "init" ? au(t) : t.k === "port" ? ad(e.ports[0]) : t.k === "ping" ? self.postMessage({
 		k: "pong",
 		at: t.at
 	}) : t.k === "save" ? (async () => {
 		try {
-			cl && ul(await cl);
+			ou && cu(await ou);
 			for (let e of Z.values()) e.running && e.saved();
 		} catch {}
 		await ce();
@@ -4390,7 +4559,7 @@ self.onmessage = (e) => {
 		second: J,
 		mb: Math.round(ue() / 1e6),
 		used: X.used,
-		T: rl,
-		up: Date.now() - nl
+		T: tu,
+		up: Date.now() - eu
 	});
 };
