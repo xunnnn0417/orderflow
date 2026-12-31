@@ -4117,7 +4117,7 @@ var sl = class {
 		this.spots = o === !0 ? new uc({
 			fetch: t,
 			now: n
-		}) : o, this.running = a, this.watched = i, this.fastT = 0, this.slowBy = 0, this.cfd = r, this.dir = e, this.f = t, this.now = n, this.file = S(e, "days.json"), this.timer = 0, this.busy = !1, this.nextK = 0, this.nextS = 0, this.nextO = 0, this.d = {
+		}) : o || null, this.running = a, this.watched = i, this.fastT = 0, this.slowBy = 0, this.cfd = r, this.dir = e, this.f = t, this.now = n, this.file = S(e, "days.json"), this.timer = 0, this.busy = !1, this.nextK = 0, this.nextS = 0, this.nextO = 0, this.d = {
 			ohlc: {},
 			opens: {},
 			samples: []
