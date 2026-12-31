@@ -1,0 +1,1 @@
+let e=null,t=Promise.resolve();self.onmessage=n=>{let r=n.data;r.type===`mkt`?globalThis.__mkt=r.mk:t=t.then(async()=>{try{await(await(e??=import(`./pineWork-Cn3QKzsE.js`))).handle({data:r})}catch(e){r.type===`run`&&self.postMessage({id:r.id,ok:!1,err:String(e?.message??e)})}})};

@@ -9,6 +9,7 @@ The app itself contains no market data. Your browser downloads public market dat
   有改過：同一秒、同價、同方向的小單合成一筆；黃金價位移到現貨 XAU/USD。
 - OKX, Bybit, Coinbase: subject to each exchange's own terms / 依各交易所自己的條款
 - Spot gold reference / 現貨金價參考: OKX XAU-USD index, gold-api.com
+- Nasdaq 100 reference / 那斯達克 100 參考價: OKX US100-USD index
 
 Non-commercial use only. Not affiliated with or endorsed by any exchange. Not investment advice.
 只供個人、非商業使用；跟任何交易所無關，也不是投資建議。

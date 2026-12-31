@@ -1,0 +1,5 @@
+// 只負責顯示手機通知，不快取、不攔網頁的連線
+self.addEventListener('install', () => self.skipWaiting());
+self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));
+self.addEventListener('push', (e) => { let d = {}; try { d = e.data.json() || {}; } catch { /* 空的 */ } e.waitUntil(self.registration.showNotification(String(d.title || '看盤提醒').slice(0, 80), { body: String(d.body || '').slice(0, 200), tag: String(d.tag || 'al').slice(0, 80), renotify: true, icon: './icon-192.png', badge: './icon-192.png', vibrate: [200, 80, 200], data: { url: String(d.url || '') } })); });
+self.addEventListener('notificationclick', (e) => { e.notification.close(); const home = self.registration.scope, u = String(e.notification.data?.url || ''), to = u.startsWith(home) ? u : home; e.waitUntil((async () => { const c = (await clients.matchAll({ type: 'window' })).find((x) => x.url.startsWith(home)); if (c) { await c.focus(); if (c.url !== to) await c.navigate(to).catch(() => {}); } else await clients.openWindow(to); })()); });
