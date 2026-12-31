@@ -4081,7 +4081,8 @@ var nl = class {
 				let r = t.level(E(e) + 12 * B);
 				return [e, n.map((e) => dc(e - r))];
 			})),
-			opens: Object.fromEntries(Object.entries(this.d.opens).map(([e, t]) => [e, dc(t.spot)]))
+			opens: Object.fromEntries(Object.entries(this.d.opens).map(([e, t]) => [e, dc(t.spot)])),
+			est: Object.entries(this.d.opens).filter(([, e]) => e.src !== "user" && e.src !== "tradingview").map(([e]) => e)
 		};
 		for (let [t, n] of Object.entries(this.d.opens)) {
 			let r = n.p ?? tl(n.spot, E(t), this.d.samples);
