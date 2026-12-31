@@ -1,4 +1,4 @@
-// cfd60src/web/shim/buffer.mjs
+// web/shim/buffer.mjs
 var e = new TextEncoder(), t = new TextDecoder(), n = new TextDecoder("latin1"), r = class r extends Uint8Array {
 	static from(t) {
 		if (typeof t == "string" && (t = e.encode(t)), t instanceof ArrayBuffer) return new r(t);
@@ -26,7 +26,7 @@ var e = new TextEncoder(), t = new TextDecoder(), n = new TextDecoder("latin1"),
 	}
 };
 globalThis.Buffer ??= r, globalThis.process ??= { pid: 1 };
-// cfd60src/web/shim/fs.mjs
+// web/shim/fs.mjs
 var i = /* @__PURE__ */ new Map(), a = /* @__PURE__ */ new Set(), o = null, s = 0, c = () => !0, l = Promise.resolve(), u = (e) => String(e).replace(/\\/g, "/").replace(/\/+/g, "/").replace(/\/$/, ""), d = (e) => Object.assign(/* @__PURE__ */ Error(`ENOENT: ${e}`), { code: "ENOENT" }), f = (e) => {
 	let t = i.get(u(e));
 	if (!t) throw d(e);
@@ -145,7 +145,7 @@ async function de(e = 8) {
 		}
 	} catch {}
 }
-// cfd60src/web/shim/path.mjs
+// web/shim/path.mjs
 var S = (...e) => e.filter(Boolean).join("/").replace(/\/+/g, "/");
 async function* et(e, t = "deflate-raw") {
 	let n = new Blob([e]).stream().pipeThrough(new DecompressionStream(t)).getReader();
@@ -1712,7 +1712,7 @@ var or = class {
 	k1: t.startsWith("1000")
 }));
 Object.fromEntries(cr.map((e) => [e.id, e]));
-// cfd60src/server/feeds/crypto.mjs
+// server/feeds/crypto.mjs
 var lr = 36e5, A = 864e5, j = 6e4, ur = (e) => new Promise((t) => setTimeout(t, e)), dr = (e, t) => {
 	let n = 0, r = e.length;
 	for (; n < r;) {
